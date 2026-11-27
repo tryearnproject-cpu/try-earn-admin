@@ -2,420 +2,1276 @@
 <html lang="bn">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Try Earn — অ্যাডমিন প্যানেল</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>ট্রাই আর্ন — অপারেশনস ও ট্রেজারি কনসোল</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg: #0f172a;
-      --surface: #1e293b;
-      --surface-2: #273549;
-      --border: #334155;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --primary: #10b981;
-      --primary-hover: #059669;
-      --danger: #ef4444;
-      --warn: #f59e0b;
-      --info: #3b82f6;
-      --radius: 12px;
+      --canvas: #f4f6f3;
+      --surface: #ffffff;
+      --surface-subtle: #f9faf8;
+      --ink: #11181c;
+      --ink-secondary: #4a575e;
+      --ink-muted: #6c7a82;
+      --line: #dfe4e0;
+      --line-strong: #c8d1cb;
+
+      --brand: #0b5d4b;
+      --brand-hover: #08493b;
+      --brand-soft: #e6f2ef;
+      --brand-ink: #073f33;
+
+      --signal: #c23b2b;
+      --signal-soft: #fdeceb;
+      --amber: #9a5b13;
+      --amber-soft: #fef4e6;
+      --cobalt: #1d4ed8;
+      --cobalt-soft: #eaf1fe;
+
+      --font-ui: "Hind Siliguri", -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-num: "Space Grotesk", "Hind Siliguri", sans-serif;
+      --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --sidebar-w: 248px;
+      --bottom-nav-h: 66px;
     }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { font-size: 16px; -webkit-tap-highlight-color: transparent; }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
+      font-family: var(--font-ui);
+      background: var(--canvas);
+      color: var(--ink);
       line-height: 1.5;
       min-height: 100vh;
+      overflow-x: hidden;
     }
-    .hidden { display: none !important; }
-    .container { max-width: 960px; margin: 0 auto; padding: 14px; }
 
-    /* Login */
-    .login-wrap {
+    .hidden { display: none !important; }
+    .num { font-family: var(--font-num); font-variant-numeric: tabular-nums; }
+    .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+    :focus-visible {
+      outline: 2px solid var(--brand);
+      outline-offset: 2px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    /* ================= LOGIN SCREEN ================= */
+    .login-shell {
       min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr;
+      background: var(--canvas);
+    }
+    @media (min-width: 900px) {
+      .login-shell { grid-template-columns: 1.05fr 0.95fr; }
+    }
+    .login-editorial {
+      background: var(--ink);
+      color: #f4f6f3;
+      padding: 36px 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+    @media (min-width: 900px) {
+      .login-editorial { padding: 56px 52px; }
+    }
+    .login-editorial::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(to right, rgba(255,255,255,0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255,255,255,0.04) 1px, transparent 1px);
+      background-size: 36px 36px;
+      pointer-events: none;
+    }
+    .login-brand-row {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--brand);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .login-copy {
+      position: relative;
+      z-index: 1;
+      margin: 40px 0 28px;
+      max-width: 440px;
+    }
+    .login-copy h1 {
+      font-size: clamp(26px, 4vw, 38px);
+      line-height: 1.18;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 12px;
+    }
+    .login-copy p {
+      font-size: 15px;
+      color: #b4c0c6;
+      max-width: 38ch;
+    }
+    .login-pillars {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      border-top: 1px solid rgba(255,255,255,0.12);
+      padding-top: 18px;
+    }
+    .pillar-val { font-size: 19px; font-weight: 700; color: #fff; }
+    .pillar-lbl { font-size: 12px; color: #9aa8b0; }
+
+    .login-form-pane {
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 16px;
+      padding: 32px 20px;
     }
-    .login-card {
+    .login-box {
       width: 100%;
       max-width: 390px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 24px;
     }
-    .brand { font-size: 22px; font-weight: 800; color: var(--primary); margin-bottom: 4px; }
-    .sub { font-size: 13px; color: var(--muted); margin-bottom: 20px; }
+    .login-box h2 {
+      font-size: 24px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .login-box .sub {
+      color: var(--ink-secondary);
+      font-size: 14px;
+      margin-bottom: 24px;
+    }
 
-    /* Topbar & Tabs */
-    .topbar {
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      padding: 12px 14px;
+    /* ================= APP SHELL ================= */
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Desktop Sidebar */
+    .sidebar {
+      display: none;
+    }
+    @media (min-width: 900px) {
+      .sidebar {
+        display: flex;
+        flex-direction: column;
+        width: var(--sidebar-w);
+        background: var(--surface);
+        border-right: 1px solid var(--line);
+        position: fixed;
+        inset: 0 auto 0 0;
+        z-index: 30;
+        padding: 20px 14px;
+      }
+    }
+    .side-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 4px 8px 20px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 14px;
+    }
+    .side-brand-title { font-weight: 700; font-size: 17px; line-height: 1.2; }
+    .side-brand-sub { font-size: 12px; color: var(--ink-muted); }
+
+    .side-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+    }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-family: var(--font-ui);
+      font-size: 14px;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      transition: background 140ms ease, color 140ms ease;
+    }
+    .nav-item:hover { background: var(--canvas); color: var(--ink); }
+    .nav-item.active {
+      background: var(--brand-soft);
+      color: var(--brand-ink);
+      border-color: rgba(11, 93, 75, 0.14);
+    }
+    .nav-item svg { width: 19px; height: 19px; flex-shrink: 0; }
+    .nav-badge {
+      margin-left: auto;
+      background: var(--signal-soft);
+      color: var(--signal);
+      font-family: var(--font-num);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 999px;
+    }
+
+    .side-footer {
+      border-top: 1px solid var(--line);
+      padding-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .operator-chip {
+      padding: 8px 10px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+    }
+    .operator-email {
+      font-size: 12px;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Main Workspace */
+    .workspace {
+      flex: 1;
+      width: 100%;
+      padding-bottom: calc(var(--bottom-nav-h) + 24px);
+    }
+    @media (min-width: 900px) {
+      .workspace {
+        margin-left: var(--sidebar-w);
+        padding-bottom: 40px;
+      }
+    }
+
+    /* Mobile Header */
+    .mobile-header {
       position: sticky;
       top: 0;
-      z-index: 20;
-    }
-    .topbar-inner {
-      max-width: 960px;
-      margin: 0 auto;
+      z-index: 25;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--line);
+      padding: 10px 16px;
       display: flex;
-      justify-content: space-between;
       align-items: center;
+      justify-content: space-between;
       gap: 10px;
     }
-    .admin-meta { font-size: 12px; color: var(--muted); }
-    .tabs {
-      display: flex;
-      gap: 6px;
-      overflow-x: auto;
-      padding: 10px 0 4px;
-      -webkit-overflow-scrolling: touch;
+    @media (min-width: 900px) {
+      .mobile-header { display: none; }
     }
-    .tab-btn {
-      flex: 0 0 auto;
+    .mobile-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .mobile-brand-name { font-weight: 700; font-size: 16px; line-height: 1.2; }
+    .mobile-brand-meta { font-size: 12px; color: var(--ink-muted); }
+
+    /* Mobile Bottom Nav (Max 5 items per UX guideline) */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom));
+      padding-bottom: env(safe-area-inset-bottom);
       background: var(--surface);
-      color: var(--muted);
-      border: 1px solid var(--border);
-      padding: 8px 14px;
-      border-radius: 999px;
-      font-size: 13px;
+      border-top: 1px solid var(--line);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      z-index: 30;
+    }
+    @media (min-width: 900px) {
+      .bottom-nav { display: none; }
+    }
+    .bnav-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-family: var(--font-ui);
+      font-size: 11px;
       font-weight: 600;
       cursor: pointer;
+      position: relative;
+      min-height: 48px;
     }
-    .tab-btn.active {
-      background: var(--primary);
-      color: #042f2e;
-      border-color: var(--primary);
+    .bnav-btn svg { width: 20px; height: 20px; }
+    .bnav-btn.active { color: var(--brand); }
+    .bnav-btn.active::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      width: 28px;
+      height: 2.5px;
+      border-radius: 0 0 4px 4px;
+      background: var(--brand);
     }
 
-    /* Cards & Grid */
-    .grid-stats {
+    /* Main Content Container */
+    .page-wrap {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 20px 16px;
+    }
+    @media (min-width: 900px) {
+      .page-wrap { padding: 30px 32px; }
+    }
+
+    .page-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+    .page-title {
+      font-size: clamp(22px, 3vw, 28px);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+    .page-desc {
+      font-size: 14px;
+      color: var(--ink-secondary);
+      margin-top: 2px;
+    }
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* ================= HERO TOURNAMENT BANNER (THE FOCAL PIECE) ================= */
+    .command-hero {
+      background: var(--ink);
+      color: #f4f6f3;
+      border-radius: var(--radius-lg);
+      padding: 22px 20px;
+      margin-bottom: 18px;
+      display: grid;
+      gap: 18px;
+    }
+    @media (min-width: 720px) {
+      .command-hero {
+        padding: 26px 28px;
+        grid-template-columns: 1.4fr 1fr;
+        align-items: center;
+      }
+    }
+    .hero-top-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #2dd4bf;
+      box-shadow: 0 0 0 4px rgba(45, 212, 191, 0.22);
+      display: inline-block;
+    }
+    .hero-camp-name {
+      font-size: clamp(20px, 2.8vw, 26px);
+      font-weight: 700;
+      line-height: 1.25;
+      color: #ffffff;
+    }
+    .hero-dates {
+      font-size: 13px;
+      color: #a8b5bc;
+      margin-top: 6px;
+    }
+    .progress-track {
+      margin-top: 14px;
+      height: 6px;
+      background: rgba(255,255,255,0.14);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: #2dd4bf;
+      border-radius: 999px;
+      transition: width 300ms ease;
+    }
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: #b4c0c6;
+      margin-top: 6px;
+    }
+    .hero-prize-block {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+    }
+    .hero-prize-label { font-size: 13px; color: #b4c0c6; }
+    .hero-prize-amount {
+      font-size: clamp(28px, 4vw, 36px);
+      font-weight: 700;
+      color: #ffffff;
+      line-height: 1.15;
+      margin: 4px 0 12px;
+    }
+
+    /* ================= LEDGER METRICS STRIP ================= */
+    .ledger-strip {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-      margin: 14px 0;
+      overflow: hidden;
+      margin-bottom: 20px;
     }
-    @media (min-width: 640px) {
-      .grid-stats { grid-template-columns: repeat(3, 1fr); }
+    @media (min-width: 720px) {
+      .ledger-strip { grid-template-columns: repeat(5, 1fr); }
     }
-    .card {
+    .ledger-cell {
+      padding: 16px;
+      border-right: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      cursor: pointer;
+      transition: background 140ms ease;
+    }
+    .ledger-cell:hover { background: var(--surface-subtle); }
+    @media (min-width: 720px) {
+      .ledger-cell { border-bottom: none; }
+      .ledger-cell:last-child { border-right: none; }
+    }
+    .ledger-label { font-size: 13px; color: var(--ink-secondary); }
+    .ledger-value {
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-top: 4px;
+      line-height: 1.15;
+    }
+    .ledger-cell.warn-cell .ledger-value { color: var(--signal); }
+
+    /* ================= PANELS & LISTS ================= */
+    .panel {
       background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 14px;
-      margin-bottom: 12px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      margin-bottom: 16px;
+      overflow: hidden;
     }
-    .stat-label { font-size: 12px; color: var(--muted); }
-    .stat-val { font-size: 24px; font-weight: 800; margin-top: 4px; color: var(--text); }
-    .section-head {
+    .panel-head {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--line);
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
       flex-wrap: wrap;
-      margin: 12px 0;
+      background: var(--surface-subtle);
     }
-    .section-title { font-size: 16px; font-weight: 700; }
+    .panel-title { font-size: 15px; font-weight: 700; }
+    .panel-body { padding: 16px; }
 
-    /* Form Controls */
-    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    .list-row {
+      padding: 16px;
+      border-bottom: 1px solid var(--line);
+      transition: background 120ms ease;
+    }
+    .list-row:last-child { border-bottom: none; }
+    .list-row:hover { background: var(--surface-subtle); }
+
+    .row-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+    .row-title { font-size: 16px; font-weight: 700; color: var(--ink); }
+    .row-meta { font-size: 13px; color: var(--ink-secondary); }
+    .row-sub { font-size: 12px; color: var(--ink-muted); }
+
+    /* Rank Badge */
+    .rank-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 38px;
+      height: 28px;
+      padding: 0 8px;
+      border-radius: 6px;
+      font-family: var(--font-num);
+      font-weight: 700;
+      font-size: 14px;
+      background: var(--canvas);
+      color: var(--ink);
+      border: 1px solid var(--line-strong);
+      margin-right: 8px;
+    }
+    .rank-top {
+      background: var(--amber-soft);
+      color: var(--amber);
+      border-color: rgba(154, 91, 19, 0.25);
+    }
+
+    /* Wallet Copy Strip */
+    .wallet-strip {
+      margin-top: 10px;
+      padding: 10px 12px;
+      background: var(--canvas);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .wallet-type-tag {
+      font-weight: 700;
+      font-size: 12px;
+      padding: 2px 8px;
+      border-radius: 4px;
+      background: var(--ink);
+      color: #fff;
+    }
+    .wallet-type-tag.bkash { background: #c2185b; }
+    .wallet-type-tag.nagad { background: #d9480f; }
+    .wallet-type-tag.rocket { background: #6b21a8; }
+
+    /* ================= STATUS TAGS ================= */
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .tag-green { background: var(--brand-soft); color: var(--brand-ink); }
+    .tag-blue { background: var(--cobalt-soft); color: var(--cobalt); }
+    .tag-amber { background: var(--amber-soft); color: var(--amber); }
+    .tag-red { background: var(--signal-soft); color: var(--signal); }
+    .tag-neutral { background: var(--canvas); color: var(--ink-secondary); border: 1px solid var(--line); }
+
+    /* ================= FORMS & CONTROLS ================= */
+    .field { margin-bottom: 14px; }
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 5px;
+    }
     input, select, textarea {
       width: 100%;
-      background: var(--bg);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
+      min-height: 44px;
       padding: 10px 12px;
-      font-size: 14px;
-      margin-bottom: 10px;
-      font-family: inherit;
+      font-family: var(--font-ui);
+      font-size: 15px;
+      color: var(--ink);
+      background: var(--surface);
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-sm);
+      transition: border-color 140ms ease, box-shadow 140ms ease;
     }
-    textarea { min-height: 76px; resize: vertical; }
-    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    .row > * { flex: 1 1 120px; }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--brand);
+      box-shadow: 0 0 0 3px rgba(11, 93, 75, 0.14);
+    }
+    textarea { min-height: 84px; resize: vertical; }
+    .field-error { font-size: 13px; color: var(--signal); margin-top: 4px; }
+    .form-grid-2 { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    @media (min-width: 600px) {
+      .form-grid-2 { grid-template-columns: 1fr 1fr; }
+    }
+    .filter-bar {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    @media (min-width: 600px) {
+      .filter-bar { grid-template-columns: 1fr 220px; }
+    }
+    .inline-action {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-top: 10px;
+    }
+    .inline-action input { flex: 1 1 180px; }
 
-    /* Buttons */
+    /* Tier Editor */
+    .tier-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.4fr 44px;
+      gap: 8px;
+      margin-bottom: 8px;
+      align-items: center;
+    }
+
+    /* ================= BUTTONS (Min 44px touch targets) ================= */
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 7px;
+      min-height: 44px;
+      padding: 0 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      font-family: var(--font-ui);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 140ms ease, border-color 140ms ease, transform 80ms ease;
+      white-space: nowrap;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn svg { width: 17px; height: 17px; flex-shrink: 0; }
+
+    .btn-primary { background: var(--brand); color: #ffffff; }
+    .btn-primary:hover { background: var(--brand-hover); }
+    .btn-secondary { background: var(--surface); color: var(--ink); border-color: var(--line-strong); }
+    .btn-secondary:hover { background: var(--canvas); }
+    .btn-danger { background: var(--signal); color: #ffffff; }
+    .btn-danger:hover { background: #a43022; }
+    .btn-danger-soft { background: var(--signal-soft); color: var(--signal); border-color: rgba(194,59,43,0.2); }
+    .btn-amber { background: var(--amber); color: #ffffff; }
+    .btn-sm { min-height: 36px; padding: 0 12px; font-size: 13px; }
+    .btn-full { width: 100%; }
+
+    /* Sub-tabs inside Users / More */
+    .seg-tabs {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      padding: 3px;
+      margin-bottom: 16px;
+      gap: 3px;
+    }
+    .seg-btn {
+      min-height: 38px;
+      padding: 0 14px;
       border: none;
-      border-radius: 8px;
-      padding: 9px 14px;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-family: var(--font-ui);
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
-      background: var(--primary);
-      color: #042f2e;
     }
-    .btn:hover { background: var(--primary-hover); }
-    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-    .btn-sm { padding: 6px 10px; font-size: 12px; }
-    .btn-outline { background: transparent; color: var(--text); border: 1px solid var(--border); }
-    .btn-outline:hover { background: var(--surface-2); }
-    .btn-danger { background: var(--danger); color: #fff; }
-    .btn-warn { background: var(--warn); color: #1e293b; }
-    .btn-info { background: var(--info); color: #fff; }
-    .btn-full { width: 100%; }
+    .seg-btn.active { background: var(--ink); color: #fff; }
 
-    /* Badges */
-    .badge {
-      display: inline-block;
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 700;
-      text-transform: uppercase;
+    /* Quick Actions Grid on Dashboard */
+    .quick-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
     }
-    .b-green { background: rgba(16,185,129,0.2); color: #34d399; }
-    .b-yellow { background: rgba(245,158,11,0.2); color: #fbbf24; }
-    .b-red { background: rgba(239,68,68,0.2); color: #f87171; }
-    .b-blue { background: rgba(59,130,246,0.2); color: #60a5fa; }
-    .b-gray { background: rgba(148,163,184,0.2); color: #cbd5e1; }
-
-    .item-box {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
-      margin-bottom: 10px;
+    @media (min-width: 720px) {
+      .quick-grid { grid-template-columns: 1fr 1fr; }
     }
-    .item-head {
+    .quick-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      padding: 16px;
       display: flex;
       justify-content: space-between;
-      align-items: flex-start;
-      gap: 8px;
-      margin-bottom: 6px;
+      align-items: center;
+      gap: 12px;
     }
-    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
-    .small { font-size: 12px; color: var(--muted); }
-    .mt8 { margin-top: 8px; }
-    .tier-row { display: grid; grid-template-columns: 1fr 1fr 1.3fr auto; gap: 6px; margin-bottom: 6px; }
-    .tier-row input { margin-bottom: 0; padding: 8px; }
+
+    /* Empty & Skeleton States */
+    .empty-state {
+      padding: 36px 20px;
+      text-align: center;
+      color: var(--ink-secondary);
+    }
+    .empty-state strong { display: block; color: var(--ink); font-size: 16px; margin-bottom: 4px; }
+    .skel {
+      height: 18px;
+      border-radius: 6px;
+      background: linear-gradient(90deg, #eaece9 25%, #f3f5f2 50%, #eaece9 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.2s infinite;
+      margin-bottom: 10px;
+    }
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    /* ================= MODAL & DRAWER ================= */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 24, 28, 0.56);
+      z-index: 60;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 0;
+    }
+    @media (min-width: 640px) {
+      .overlay { align-items: center; padding: 20px; }
+    }
+    .sheet {
+      width: 100%;
+      max-width: 540px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border-radius: 18px 18px 0 0;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.28);
+    }
+    @media (min-width: 640px) {
+      .sheet { border-radius: var(--radius-lg); padding: 24px; }
+    }
+    .sheet-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--line);
+    }
+    .sheet-title { font-size: 18px; font-weight: 700; }
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+    .sheet-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 16px;
+    }
 
     /* Toast */
-    #toast {
+    .toast {
       position: fixed;
-      bottom: 18px;
+      bottom: calc(var(--bottom-nav-h) + 14px);
       left: 50%;
       transform: translateX(-50%);
-      background: #020617;
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 10px 16px;
+      background: var(--ink);
+      color: #ffffff;
+      padding: 11px 18px;
       border-radius: 10px;
-      font-size: 13px;
-      z-index: 99;
+      font-size: 14px;
+      font-weight: 500;
+      z-index: 80;
       max-width: 92vw;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+      box-shadow: 0 12px 30px rgba(17, 24, 28, 0.25);
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
-    #toast.err { border-color: var(--danger); color: #fca5a5; }
-    #toast.ok { border-color: var(--primary); color: #6ee7b7; }
+    @media (min-width: 900px) {
+      .toast { bottom: 24px; }
+    }
+    .toast.err { background: var(--signal); }
+    .toast.ok { background: var(--brand-ink); }
   </style>
 </head>
 <body>
 
-  <!-- LOGIN SCREEN -->
-  <div id="loginView" class="login-wrap">
-    <div class="login-card">
-      <div class="brand">Try Earn Admin</div>
-      <div class="sub">অ্যাডমিন অ্যাকাউন্ট দিয়ে সাইন-ইন করুন</div>
-      <form id="loginForm">
-        <label>অ্যাডমিন ইমেইল</label>
-        <input type="email" id="loginEmail" required placeholder="admin@example.com" />
-        <label>পাসওয়ার্ড</label>
-        <input type="password" id="loginPass" required placeholder="••••••••" />
-        <button type="submit" id="loginBtn" class="btn btn-full">লগইন করুন</button>
-      </form>
-      <div id="loginErr" class="small mt8" style="color:#f87171;"></div>
-    </div>
-  </div>
-
-  <!-- MAIN APP -->
-  <div id="appView" class="hidden">
-    <div class="topbar">
-      <div class="topbar-inner">
+  <!-- ==================== LOGIN SCREEN ==================== -->
+  <div id="loginView" class="login-shell">
+    <div class="login-editorial">
+      <div class="login-brand-row">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>
+          </svg>
+        </div>
         <div>
-          <strong style="color:var(--primary);">Try Earn</strong>
-          <span id="roleBadge" class="badge b-blue" style="margin-left:6px;"></span>
-          <div id="adminEmailLabel" class="admin-meta"></div>
+          <div style="font-weight:700; font-size:18px; line-height:1.1;">ট্রাই আর্ন</div>
+          <div style="font-size:12px; color:#9aa8b0;">টুর্নামেন্ট অপারেশনস ও ট্রেজারি</div>
         </div>
-        <button class="btn btn-outline btn-sm" onclick="logout()">লগআউট</button>
+      </div>
+
+      <div class="login-copy">
+        <h1>১৫ দিনের টুর্নামেন্ট, স্বচ্ছ টপ ১০০ ও নিরাপদ পেমেন্ট।</h1>
+        <p>ক্যাম্পেইন পরিচালনা, বিজয়ী লক, এনক্রিপ্টেড বিকাশ/নগদ যাচাই এবং ফ্রড মনিটরিং—এক জায়গা থেকে নিয়ন্ত্রণ করুন।</p>
+      </div>
+
+      <div class="login-pillars">
+        <div>
+          <div class="pillar-val num">15 দিন</div>
+          <div class="pillar-lbl">ক্যাম্পেইন চক্র</div>
+        </div>
+        <div>
+          <div class="pillar-val num">Top 100</div>
+          <div class="pillar-lbl">অটো-লক বিজয়ী</div>
+        </div>
+        <div>
+          <div class="pillar-val num">AES-256</div>
+          <div class="pillar-lbl">ওয়ালেট সুরক্ষা</div>
+        </div>
       </div>
     </div>
 
-    <div class="container">
-      <div class="tabs">
-        <button class="tab-btn active" data-tab="dashboard" onclick="switchTab('dashboard')">ড্যাশবোর্ড</button>
-        <button class="tab-btn" data-tab="campaigns" onclick="switchTab('campaigns')">ক্যাম্পেইন</button>
-        <button class="tab-btn" data-tab="claims" onclick="switchTab('claims')">দাবি ও পেমেন্ট</button>
-        <button class="tab-btn" data-tab="users" onclick="switchTab('users')">ইউজার ও ফ্রড</button>
-        <button class="tab-btn" data-tab="tickets" onclick="switchTab('tickets')">সাপোর্ট</button>
-        <button class="tab-btn" data-tab="settings" onclick="switchTab('settings')">সেটিংস ও লগ</button>
+    <div class="login-form-pane">
+      <div class="login-box">
+        <h2>অ্যাডমিন সাইন-ইন</h2>
+        <p class="sub">অনুমোদিত অ্যাডমিন ইমেইল ও পাসওয়ার্ড দিয়ে কনসোলে প্রবেশ করুন।</p>
+        <form id="loginForm" novalidate>
+          <div class="field">
+            <label for="loginEmail">অ্যাডমিন ইমেইল</label>
+            <input type="email" id="loginEmail" autocomplete="email" required placeholder="admin@example.com" />
+          </div>
+          <div class="field">
+            <label for="loginPass">পাসওয়ার্ড</label>
+            <input type="password" id="loginPass" autocomplete="current-password" required placeholder="আপনার পাসওয়ার্ড" />
+          </div>
+          <div id="loginErr" class="field-error" role="alert" style="margin-bottom:12px;"></div>
+          <button type="submit" id="loginBtn" class="btn btn-primary btn-full">কনসোলে প্রবেশ করুন</button>
+        </form>
       </div>
-
-      <!-- TAB: DASHBOARD -->
-      <section id="tab-dashboard" class="tab-panel">
-        <div class="section-head">
-          <div class="section-title">সংক্ষিপ্ত চিত্র</div>
-          <button class="btn btn-outline btn-sm" onclick="loadDashboard()">রিফ্রেশ</button>
-        </div>
-        <div class="grid-stats">
-          <div class="card"><div class="stat-label">মোট ইউজার</div><div id="stUsers" class="stat-val">-</div></div>
-          <div class="card"><div class="stat-label">দাবিকৃত বিজয়ী</div><div id="stClaimed" class="stat-val">-</div></div>
-          <div class="card"><div class="stat-label">মোট পেমেন্ট (৳)</div><div id="stPaid" class="stat-val">-</div></div>
-          <div class="card"><div class="stat-label">ওপেন টিকিট</div><div id="stTickets" class="stat-val">-</div></div>
-          <div class="card"><div class="stat-label">ওপেন ফ্রড ফ্ল্যাগ</div><div id="stFlags" class="stat-val">-</div></div>
-        </div>
-        <div class="card">
-          <div class="section-title" style="margin-bottom:8px;">চলমান / সর্বশেষ ক্যাম্পেইন</div>
-          <div id="stCampaign" class="small">লোড হচ্ছে...</div>
-        </div>
-      </section>
-
-      <!-- TAB: CAMPAIGNS -->
-      <section id="tab-campaigns" class="tab-panel hidden">
-        <div class="section-head">
-          <div class="section-title">ক্যাম্পেইন তালিকা</div>
-          <div class="row" style="flex:0 0 auto;">
-            <button class="btn btn-warn btn-sm super-only" onclick="expireClaims()">মেয়াদোত্তীর্ণ দাবি এক্সপায়ার</button>
-            <button class="btn btn-outline btn-sm" onclick="loadCampaigns()">রিফ্রেশ</button>
-          </div>
-        </div>
-
-        <div class="card super-only">
-          <div class="section-title" style="margin-bottom:10px;">নতুন ১৫ দিনের ক্যাম্পেইন তৈরি</div>
-          <form id="createCampaignForm">
-            <label>ক্যাম্পেইনের নাম</label>
-            <input type="text" id="cName" required placeholder="যেমন: সিজন ২ - ১৫ দিনের টুর্নামেন্ট" />
-            <div class="row">
-              <div>
-                <label>শুরুর সময়</label>
-                <input type="datetime-local" id="cStart" required />
-              </div>
-              <div>
-                <label>শেষের সময়</label>
-                <input type="datetime-local" id="cEnd" required />
-              </div>
-            </div>
-            <label>নিয়মাবলি (ঐচ্ছিক)</label>
-            <textarea id="cRules" placeholder="টপ ১০০ জন পুরস্কার পাবে। ক্যাম্পেইন শেষের ৫ দিনের মধ্যে দাবি করতে হবে।"></textarea>
-
-            <div class="section-head" style="margin:6px 0;">
-              <label style="margin:0;">প্রাইজ টিয়ার (Rank From / Rank To / Amount ৳)</label>
-              <button type="button" class="btn btn-outline btn-sm" onclick="addTierRow()">+ টিয়ার যোগ</button>
-            </div>
-            <div id="tiersContainer"></div>
-            <button type="submit" class="btn btn-full mt8">ড্রাফট ক্যাম্পেইন তৈরি করুন</button>
-          </form>
-        </div>
-
-        <div id="campaignsList"></div>
-      </section>
-
-      <!-- TAB: CLAIMS & PAYOUTS -->
-      <section id="tab-claims" class="tab-panel hidden">
-        <div class="section-head">
-          <div class="section-title">বিজয়ীদের দাবি ও পেমেন্ট</div>
-          <button class="btn btn-outline btn-sm" onclick="loadClaims()">রিফ্রেশ</button>
-        </div>
-        <div class="card">
-          <div class="row">
-            <div>
-              <label>ক্যাম্পেইন</label>
-              <select id="claimCampFilter" onchange="loadClaims()">
-                <option value="">সব ক্যাম্পেইন</option>
-              </select>
-            </div>
-            <div>
-              <label>দাবির অবস্থা</label>
-              <select id="claimStatusFilter" onchange="loadClaims()">
-                <option value="">সব অবস্থা</option>
-                <option value="claimed" selected>Claimed (দাবি করেছে)</option>
-                <option value="pending">Pending (বাকি)</option>
-                <option value="expired">Expired</option>
-                <option value="void">Void</option>
-              </select>
-            </div>
-          </div>
-        </div>
-        <div id="claimsList"></div>
-      </section>
-
-      <!-- TAB: USERS & FRAUD -->
-      <section id="tab-users" class="tab-panel hidden">
-        <div class="section-head">
-          <div class="section-title">ইউজার ব্যবস্থাপনা</div>
-        </div>
-        <div class="card">
-          <div class="row">
-            <input type="text" id="userSearch" placeholder="নাম, ইমেইল, ফোন বা রেফার কোড..." style="margin-bottom:0;" />
-            <button class="btn" style="flex:0 0 auto;" onclick="loadUsers()">খুঁজুন</button>
-          </div>
-        </div>
-        <div id="usersList"></div>
-
-        <div class="section-head" style="margin-top:20px;">
-          <div class="section-title">ওপেন ফ্রড ফ্ল্যাগ</div>
-          <button class="btn btn-outline btn-sm" onclick="loadFraudFlags()">রিফ্রেশ</button>
-        </div>
-        <div id="flagsList"></div>
-      </section>
-
-      <!-- TAB: SUPPORT TICKETS -->
-      <section id="tab-tickets" class="tab-panel hidden">
-        <div class="section-head">
-          <div class="section-title">সাপোর্ট টিকিট</div>
-          <div class="row" style="flex:0 0 auto;">
-            <select id="ticketStatusFilter" onchange="loadTickets()" style="margin-bottom:0; width:auto;">
-              <option value="open">Open</option>
-              <option value="answered">Answered</option>
-              <option value="closed">Closed</option>
-              <option value="">সব</option>
-            </select>
-            <button class="btn btn-outline btn-sm" onclick="loadTickets()">রিফ্রেশ</button>
-          </div>
-        </div>
-        <div id="ticketsList"></div>
-      </section>
-
-      <!-- TAB: SETTINGS & AUDIT LOGS -->
-      <section id="tab-settings" class="tab-panel hidden">
-        <div class="section-head">
-          <div class="section-title">অ্যাপ সেটিংস (শুধু Super Admin)</div>
-          <button class="btn btn-outline btn-sm" onclick="loadSettingsAndLogs()">রিফ্রেশ</button>
-        </div>
-        <div id="settingsList"></div>
-
-        <div class="section-head" style="margin-top:20px;">
-          <div class="section-title">অডিট লগ (সর্বশেষ ৫০টি)</div>
-        </div>
-        <div id="logsList"></div>
-      </section>
     </div>
   </div>
 
-  <div id="toast" class="hidden"></div>
+  <!-- ==================== MAIN APP SHELL ==================== -->
+  <div id="appView" class="app-shell hidden">
+
+    <!-- Desktop Sidebar -->
+    <aside class="sidebar" aria-label="মূল নেভিগেশন">
+      <div class="side-brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+        </div>
+        <div>
+          <div class="side-brand-title">ট্রাই আর্ন</div>
+          <div class="side-brand-sub">ট্রেজারি কনসোল</div>
+        </div>
+      </div>
+
+      <nav class="side-nav">
+        <button class="nav-item active" data-tab="dashboard" onclick="switchTab('dashboard')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+          ড্যাশবোর্ড
+        </button>
+        <button class="nav-item" data-tab="campaigns" onclick="switchTab('campaigns')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+          ক্যাম্পেইন
+        </button>
+        <button class="nav-item" data-tab="claims" onclick="switchTab('claims')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+          দাবি ও পেমেন্ট
+          <span id="navClaimBadge" class="nav-badge hidden">0</span>
+        </button>
+        <button class="nav-item" data-tab="users" onclick="switchTab('users')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          ইউজার ও ফ্রড
+          <span id="navFlagBadge" class="nav-badge hidden">0</span>
+        </button>
+        <button class="nav-item" data-tab="more" onclick="switchTab('more')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          সাপোর্ট ও সেটিংস
+          <span id="navTicketBadge" class="nav-badge hidden">0</span>
+        </button>
+      </nav>
+
+      <div class="side-footer">
+        <div class="operator-chip">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:2px;">
+            <strong style="font-size:13px;">অপারেটর</strong>
+            <span id="sideRoleBadge" class="tag tag-green"></span>
+          </div>
+          <div id="sideEmail" class="operator-email"></div>
+        </div>
+        <button class="btn btn-secondary btn-sm btn-full" onclick="logout()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          লগআউট
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="workspace">
+      <!-- Mobile Header -->
+      <header class="mobile-header">
+        <div class="mobile-brand">
+          <div class="brand-mark" style="width:34px; height:34px;" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+          </div>
+          <div style="min-width:0;">
+            <div class="mobile-brand-name">ট্রাই আর্ন</div>
+            <div id="mobAdminMeta" class="mobile-brand-meta"></div>
+          </div>
+        </div>
+        <button class="btn btn-secondary btn-sm" onclick="logout()" aria-label="লগআউট">লগআউট</button>
+      </header>
+
+      <main class="page-wrap">
+
+        <!-- ==================== TAB 1: DASHBOARD ==================== -->
+        <section id="tab-dashboard" class="tab-panel">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">অপারেশনস সারসংক্ষেপ</h1>
+              <p class="page-desc">চলমান ক্যাম্পেইন, পুরস্কার দাবি ও নিরাপত্তার লাইভ অবস্থা</p>
+            </div>
+            <div class="header-actions">
+              <button class="btn btn-secondary btn-sm" onclick="loadDashboard()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+                রিফ্রেশ
+              </button>
+              <button class="btn btn-primary btn-sm super-only" onclick="openCampaignDrawer()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                নতুন ক্যাম্পেইন
+              </button>
+            </div>
+          </div>
+
+          <div id="heroCampaignBox" class="command-hero">
+            <div>
+              <div class="skel" style="width:45%; opacity:0.25;"></div>
+              <div class="skel" style="width:75%; height:28px; opacity:0.25;"></div>
+            </div>
+          </div>
+
+          <div class="ledger-strip" aria-label="মূল পরিসংখ্যান">
+            <div class="ledger-cell" onclick="switchTab('users')">
+              <div class="ledger-label">নিবন্ধিত খেলোয়াড়</div>
+              <div id="stUsers" class="ledger-value num">—</div>
+            </div>
+            <div class="ledger-cell" onclick="switchTab('claims')">
+              <div class="ledger-label">দাবিকৃত বিজয়ী</div>
+              <div id="stClaimed" class="ledger-value num">—</div>
+            </div>
+            <div class="ledger-cell" onclick="switchTab('claims')">
+              <div class="ledger-label">মোট পরিশোধ</div>
+              <div id="stPaid" class="ledger-value num">—</div>
+            </div>
+            <div class="ledger-cell" onclick="switchTab('more')">
+              <div class="ledger-label">অমীমাংসিত টিকিট</div>
+              <div id="stTickets" class="ledger-value num">—</div>
+            </div>
+            <div class="ledger-cell warn-cell" onclick="openUsersSub('flags')">
+              <div class="ledger-label">ফ্রড ফ্ল্যাগ</div>
+              <div id="stFlags" class="ledger-value num">—</div>
+            </div>
+          </div>
+
+          <div class="quick-grid">
+            <div class="quick-card">
+              <div>
+                <strong style="font-size:15px;">বিকাশ ও নগদ পেমেন্ট কিউ</strong>
+                <div class="row-meta">দাবিকৃত বিজয়ীদের ডিক্রিপ্টেড নম্বর দেখে পরিশোধ করুন</div>
+              </div>
+              <button class="btn btn-secondary btn-sm" onclick="switchTab('claims')">খুলুন</button>
+            </div>
+            <div class="quick-card">
+              <div>
+                <strong style="font-size:15px;">ক্যাম্পেইন ও র‍্যাংক লক</strong>
+                <div class="row-meta">নতুন সিজন চালু, শেষ হওয়া সিজন ফ্রিজ ও মেয়াদ নিয়ন্ত্রণ</div>
+              </div>
+              <button class="btn btn-secondary btn-sm" onclick="switchTab('campaigns')">পরিচালনা</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== TAB 2: CAMPAIGNS ==================== -->
+        <section id="tab-campaigns" class="tab-panel hidden">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">ক্যাম্পেইন তালিকা</h1>
+              <p class="page-desc">একসাথে একটি ক্যাম্পেইন অ্যাক্টিভ থাকে; শেষ হলে টপ ১০০ লক করুন</p>
+            </div>
+            <div class="header-actions">
+              <button class="btn btn-secondary btn-sm super-only" onclick="confirmExpireClaims()">মেয়াদোত্তীর্ণ এক্সপায়ার</button>
+              <button class="btn btn-primary btn-sm super-only" onclick="openCampaignDrawer()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                নতুন ক্যাম্পেইন
+              </button>
+            </div>
+          </div>
+          <div id="campaignsList" class="panel"></div>
+        </section>
+
+        <!-- ==================== TAB 3: CLAIMS & PAYOUTS ==================== -->
+        <section id="tab-claims" class="tab-panel hidden">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">বিজয়ীদের দাবি ও পেমেন্ট</h1>
+              <p class="page-desc">টপ ১০০ বিজয়ীর ওয়ালেট যাচাই করে TrxID সংরক্ষণ করুন</p>
+            </div>
+            <div class="header-actions">
+              <button class="btn btn-secondary btn-sm" onclick="loadClaims()">রিফ্রেশ</button>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-body">
+              <div class="filter-bar">
+                <div>
+                  <label for="claimCampFilter">ক্যাম্পেইন বাছাই</label>
+                  <select id="claimCampFilter" onchange="loadClaims()">
+                    <option value="">সব ক্যাম্পেইন</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="claimStatusFilter">দাবির অবস্থা</label>
+                  <select id="claimStatusFilter" onchange="loadClaims()">
+                    <option value="claimed" selected>দাবি জমা দিয়েছে (Claimed)</option>
+                    <option value="pending">দাবি বাকি (Pending)</option>
+                    <option value="expired">মেয়াদ শেষ (Expired)</option>
+                    <option value="void">বাতিল (Void)</option>
+                    <option value="">সব অবস্থা</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="claimsList" class="panel"></div>
+        </section>
+
+        <!-- ==================== TAB 4: USERS & FRAUD ==================== -->
+        <section id="tab-users" class="tab-panel hidden">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">খেলোয়াড় ও নিরাপত্তা</h1>
+              <p class="page-desc">অ্যাকাউন্ট অনুসন্ধান, ব্যান নিয়ন্ত্রণ এবং সন্দেহজনক কার্যকলাপ যাচাই</p>
+            </div>
+          </div>
+
+          <div class="seg-tabs" role="tablist">
+            <button id="segUsersBtn" class="seg-btn active" onclick="switchUsersSub('users')">খেলোয়াড় তালিকা</button>
+            <button id="segFlagsBtn" class="seg-btn" onclick="switchUsersSub('flags')">ফ্রড ফ্ল্যাগ</button>
+          </div>
+
+          <div id="subUsersPanel">
+            <div class="panel">
+              <div class="panel-body">
+                <form id="userSearchForm" class="inline-action" style="margin-top:0;">
+                  <input type="search" id="userSearch" placeholder="নাম, ইমেইল, ফোন বা রেফার কোড লিখে খুঁজুন..." />
+                  <button type="submit" class="btn btn-primary">খুঁজুন</button>
+                </form>
+              </div>
+            </div>
+            <div id="usersList" class="panel"></div>
+          </div>
+
+          <div id="subFlagsPanel" class="hidden">
+            <div id="flagsList" class="panel"></div>
+          </div>
+        </section>
+
+        <!-- ==================== TAB 5: SUPPORT, SETTINGS & AUDIT ==================== -->
+        <section id="tab-more" class="tab-panel hidden">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">সাপোর্ট, সেটিংস ও অডিট</h1>
+              <p class="page-desc">খেলোয়াড়দের সহায়তা, অ্যাপ কনফিগারেশন ও অ্যাডমিন কার্যকলাপের রেকর্ড</p>
+            </div>
+          </div>
+
+          <div class="seg-tabs" role="tablist">
+            <button id="segTicketsBtn" class="seg-btn active" onclick="switchMoreSub('tickets')">সাপোর্ট টিকিট</button>
+            <button id="segSettingsBtn" class="seg-btn super-only" onclick="switchMoreSub('settings')">অ্যাপ সেটিংস</button>
+            <button id="segLogsBtn" class="seg-btn super-only" onclick="switchMoreSub('logs')">অডিট লগ</button>
+          </div>
+
+          <div id="subTicketsPanel">
+            <div class="panel">
+              <div class="panel-body" style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+                <div style="flex:1 1 200px;">
+                  <label for="ticketStatusFilter">টিকিট ফিল্টার</label>
+                  <select id="ticketStatusFilter" onchange="loadTickets()">
+                    <option value="open">খোলা (Open)</option>
+                    <option value="answered">উত্তর দেওয়া হয়েছে (Answered)</option>
+                    <option value="closed">বন্ধ (Closed)</option>
+                    <option value="">সব টিকিট</option>
+                  </select>
+                </div>
+                <button class="btn btn-secondary btn-sm" style="margin-top:18px;" onclick="loadTickets()">রিফ্রেশ</button>
+              </div>
+            </div>
+            <div id="ticketsList" class="panel"></div>
+          </div>
+
+          <div id="subSettingsPanel" class="hidden">
+            <div id="settingsList" class="panel"></div>
+          </div>
+
+          <div id="subLogsPanel" class="hidden">
+            <div id="logsList" class="panel"></div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+
+    <!-- Mobile Bottom Nav -->
+    <nav class="bottom-nav" aria-label="মোবাইল নেভিগেশন">
+      <button class="bnav-btn active" data-tab="dashboard" onclick="switchTab('dashboard')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+        ড্যাশবোর্ড
+      </button>
+      <button class="bnav-btn" data-tab="campaigns" onclick="switchTab('campaigns')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+        ক্যাম্পেইন
+      </button>
+      <button class="bnav-btn" data-tab="claims" onclick="switchTab('claims')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+        পেমেন্ট
+      </button>
+      <button class="bnav-btn" data-tab="users" onclick="switchTab('users')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+        ইউজার
+      </button>
+      <button class="bnav-btn" data-tab="more" onclick="switchTab('more')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
+        আরও
+      </button>
+    </nav>
+  </div>
+
+  <!-- ==================== NEW CAMPAIGN DRAWER ==================== -->
+  <div id="campaignDrawer" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="campDrawerTitle">
+    <div class="sheet">
+      <div class="sheet-head">
+        <h2 id="campDrawerTitle" class="sheet-title">নতুন ১৫ দিনের ক্যাম্পেইন</h2>
+        <button class="icon-btn" onclick="closeCampaignDrawer()" aria-label="বন্ধ করুন">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <form id="createCampaignForm">
+        <div class="field">
+          <label for="cName">ক্যাম্পেইনের নাম</label>
+          <input type="text" id="cName" required placeholder="যেমন: সিজন ২ — শীতকালীন টুর্নামেন্ট" />
+        </div>
+        <div class="form-grid-2">
+          <div class="field">
+            <label for="cStart">শুরুর সময়</label>
+            <input type="datetime-local" id="cStart" required />
+          </div>
+          <div class="field">
+            <label for="cEnd">শেষের সময়</label>
+            <input type="datetime-local" id="cEnd" required />
+          </div>
+        </div>
+        <div class="field">
+          <label for="cRules">নিয়মাবলি (খেলোয়াড়রা দেখতে পাবে)</label>
+          <textarea id="cRules" placeholder="১৫ দিন শেষে টপ ১০০ খেলোয়াড় পুরস্কার পাবে। ৫ দিনের মধ্যে বিকাশ/নগদে দাবি করতে হবে।"></textarea>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <label style="margin:0;">পুরস্কারের ধাপ (র‍্যাংক থেকে / পর্যন্ত / জনপ্রতি ৳)</label>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="addTierRow()">+ ধাপ যোগ</button>
+        </div>
+        <div id="tiersContainer"></div>
+        <div id="tierTotalPreview" class="row-meta num" style="margin:8px 0 4px; font-weight:600;"></div>
+
+        <div class="sheet-actions">
+          <button type="button" class="btn btn-secondary" onclick="closeCampaignDrawer()">বাতিল</button>
+          <button type="submit" id="saveCampBtn" class="btn btn-primary">ড্রাফট তৈরি করুন</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== CUSTOM CONFIRM / INPUT MODAL ==================== -->
+  <div id="actionModal" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="sheet" style="max-width:440px;">
+      <div class="sheet-head">
+        <h2 id="modalTitle" class="sheet-title">নিশ্চিতকরণ</h2>
+        <button class="icon-btn" onclick="closeModal()" aria-label="বন্ধ করুন">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <p id="modalMessage" class="row-meta" style="margin-bottom:14px; font-size:14px;"></p>
+      <div id="modalInputWrap" class="field hidden">
+        <label id="modalInputLabel" for="modalInput"></label>
+        <input type="text" id="modalInput" />
+        <div id="modalInputErr" class="field-error"></div>
+      </div>
+      <div class="sheet-actions">
+        <button type="button" class="btn btn-secondary" onclick="closeModal()">বাতিল</button>
+        <button type="button" id="modalConfirmBtn" class="btn btn-primary">নিশ্চিত করুন</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
   <script>
-    // =========================================================================
-    // এখানে আপনার Supabase Project URL এবং Publishable (anon) Key বসান
-    // =========================================================================
     const SUPABASE_URL = "https://lzwfdraatorgxhjvhqen.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_YcuAXUIYvG_nm4PCurRpuQ_YKqhscys";
 
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-    let currentSession = null;
     let currentAdmin = null;
-    let cachedCampaigns = [];
+    let modalHandler = null;
 
-    function esc(str) {
-      return String(str ?? "")
+    function esc(v) {
+      return String(v ?? "")
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
@@ -423,42 +1279,125 @@
         .replace(/'/g, "&#39;");
     }
 
-    function fmtDate(iso) {
-      if (!iso) return "-";
-      try {
-        return new Date(iso).toLocaleString("bn-BD", { dateStyle: "medium", timeStyle: "short" });
-      } catch {
-        return iso;
-      }
+    function fmtTaka(n) {
+      return "৳" + Number(n || 0).toLocaleString("en-US");
     }
 
-    function statusBadge(st) {
-      const map = {
-        active: "b-green", paid: "b-green", answered: "b-green",
-        claim_open: "b-blue", claimed: "b-blue", open: "b-blue",
-        draft: "b-yellow", pending: "b-yellow", suspended: "b-yellow",
-        closed: "b-gray", ended: "b-gray", expired: "b-gray",
-        banned: "b-red", failed: "b-red", void: "b-red", high: "b-red"
+    function fmtDate(iso) {
+      if (!iso) return "—";
+      try {
+        return new Date(iso).toLocaleString("bn-BD", {
+          day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit"
+        });
+      } catch { return iso; }
+    }
+
+    function statusTag(st) {
+      const cfg = {
+        active: ["চলমান", "tag-green"],
+        paid: ["পরিশোধিত", "tag-green"],
+        answered: ["উত্তরিত", "tag-green"],
+        claim_open: ["দাবি খোলা", "tag-blue"],
+        claimed: ["দাবিকৃত", "tag-blue"],
+        open: ["খোলা", "tag-blue"],
+        draft: ["ড্রাফট", "tag-amber"],
+        pending: ["অপেক্ষমাণ", "tag-amber"],
+        suspended: ["স্থগিত", "tag-amber"],
+        medium: ["মাঝারি", "tag-amber"],
+        closed: ["বন্ধ", "tag-neutral"],
+        ended: ["সমাপ্ত", "tag-neutral"],
+        expired: ["মেয়াদোত্তীর্ণ", "tag-neutral"],
+        low: ["নিম্ন", "tag-neutral"],
+        banned: ["ব্যানড", "tag-red"],
+        failed: ["ব্যর্থ", "tag-red"],
+        void: ["বাতিল", "tag-red"],
+        high: ["গুরুতর", "tag-red"]
       };
-      return `<span class="badge ${map[st] || "b-gray"}">${esc(st)}</span>`;
+      const [label, cls] = cfg[st] || [st, "tag-neutral"];
+      return `<span class="tag ${cls}">${esc(label)}</span>`;
+    }
+
+    function roleLabel(role) {
+      return { super: "সুপার অ্যাডমিন", payments: "পেমেন্টস", support: "সাপোর্ট" }[role] || role;
+    }
+
+    function skeletonRows(count = 3) {
+      return Array.from({ length: count }).map(() => `
+        <div class="list-row">
+          <div class="skel" style="width:45%;"></div>
+          <div class="skel" style="width:72%; height:13px;"></div>
+        </div>
+      `).join("");
     }
 
     let toastTimer = null;
     function showToast(msg, type = "ok") {
       const el = document.getElementById("toast");
       el.textContent = msg;
-      el.className = type === "err" ? "err" : "ok";
+      el.className = "toast " + (type === "err" ? "err" : "ok");
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.add("hidden"), 3500);
+      toastTimer = setTimeout(() => el.classList.add("hidden"), 3600);
     }
 
+    /* ================= MODAL ENGINE ================= */
+    function openModal({ title, message, confirmText = "নিশ্চিত করুন", danger = false, inputLabel = "", inputPlaceholder = "", onConfirm }) {
+      document.getElementById("modalTitle").textContent = title;
+      document.getElementById("modalMessage").textContent = message;
+      const btn = document.getElementById("modalConfirmBtn");
+      btn.textContent = confirmText;
+      btn.className = "btn " + (danger ? "btn-danger" : "btn-primary");
+      btn.disabled = false;
+
+      const wrap = document.getElementById("modalInputWrap");
+      const inp = document.getElementById("modalInput");
+      document.getElementById("modalInputErr").textContent = "";
+      if (inputLabel) {
+        wrap.classList.remove("hidden");
+        document.getElementById("modalInputLabel").textContent = inputLabel;
+        inp.value = "";
+        inp.placeholder = inputPlaceholder;
+        setTimeout(() => inp.focus(), 50);
+      } else {
+        wrap.classList.add("hidden");
+      }
+
+      modalHandler = async () => {
+        const val = inp.value.trim();
+        if (inputLabel && val.length < 3) {
+          document.getElementById("modalInputErr").textContent = "অন্তত ৩ অক্ষরের কারণ লিখুন।";
+          return;
+        }
+        btn.disabled = true;
+        btn.textContent = "অপেক্ষা করুন...";
+        try {
+          await onConfirm(val);
+          closeModal();
+        } catch (err) {
+          btn.disabled = false;
+          btn.textContent = confirmText;
+          showToast(err.message || "কাজটি সম্পন্ন করা যায়নি", "err");
+        }
+      };
+
+      document.getElementById("actionModal").classList.remove("hidden");
+    }
+
+    function closeModal() {
+      document.getElementById("actionModal").classList.add("hidden");
+      modalHandler = null;
+    }
+
+    document.getElementById("modalConfirmBtn").addEventListener("click", () => {
+      if (modalHandler) modalHandler();
+    });
+
+    /* ================= API CLIENT ================= */
     async function api(action, payload = {}) {
       const { data: { session } } = await sb.auth.getSession();
       if (!session) {
         logout();
-        throw new Error("সেশন শেষ হয়েছে, আবার লগইন করুন");
+        throw new Error("সেশনের মেয়াদ শেষ হয়েছে, আবার সাইন-ইন করুন।");
       }
-      currentSession = session;
 
       const res = await fetch(`${SUPABASE_URL}/functions/v1/admin-api`, {
         method: "POST",
@@ -470,33 +1409,38 @@
         body: JSON.stringify({ action, payload }),
       });
 
-      const data = await res.json().catch(() => ({ ok: false, error: "invalid_response" }));
+      const data = await res.json().catch(() => ({ ok: false, error: "সার্ভার থেকে সঠিক উত্তর আসেনি" }));
       if (!res.ok || !data.ok) {
         throw new Error(data.error || `HTTP ${res.status}`);
       }
       return data;
     }
 
-    // ==================== AUTH ====================
+    /* ================= AUTH ================= */
     document.getElementById("loginForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const btn = document.getElementById("loginBtn");
       const errEl = document.getElementById("loginErr");
+      const btn = document.getElementById("loginBtn");
       errEl.textContent = "";
+
+      const email = document.getElementById("loginEmail").value.trim();
+      const password = document.getElementById("loginPass").value;
+      if (!email || !password) {
+        errEl.textContent = "ইমেইল এবং পাসওয়ার্ড দুটিই দিন।";
+        return;
+      }
+
       btn.disabled = true;
       btn.textContent = "যাচাই হচ্ছে...";
-
       try {
-        const email = document.getElementById("loginEmail").value.trim();
-        const password = document.getElementById("loginPass").value;
         const { error } = await sb.auth.signInWithPassword({ email, password });
         if (error) throw error;
         await initAdmin();
       } catch (err) {
-        errEl.textContent = "ত্রুটি: " + (err.message || "লগইন ব্যর্থ");
+        errEl.textContent = err.message || "লগইন ব্যর্থ হয়েছে। তথ্য যাচাই করুন।";
       } finally {
         btn.disabled = false;
-        btn.textContent = "লগইন করুন";
+        btn.textContent = "কনসোলে প্রবেশ করুন";
       }
     });
 
@@ -505,88 +1449,162 @@
       if (!session) return;
 
       try {
-        const res = await api("me");
-        currentAdmin = res.admin;
-        document.getElementById("roleBadge").textContent = currentAdmin.role;
-        document.getElementById("adminEmailLabel").textContent = currentAdmin.email;
+        const { admin } = await api("me");
+        currentAdmin = admin;
 
-        if (currentAdmin.role !== "super") {
+        document.getElementById("sideRoleBadge").textContent = roleLabel(admin.role);
+        document.getElementById("sideEmail").textContent = admin.email;
+        document.getElementById("mobAdminMeta").textContent = `${roleLabel(admin.role)} • ${admin.email}`;
+
+        if (admin.role !== "super") {
           document.querySelectorAll(".super-only").forEach(el => el.classList.add("hidden"));
         }
 
         document.getElementById("loginView").classList.add("hidden");
         document.getElementById("appView").classList.remove("hidden");
 
-        initDefaultCampaignForm();
         loadDashboard();
         loadCampaigns();
       } catch (err) {
         await sb.auth.signOut();
-        document.getElementById("loginErr").textContent = "অ্যাডমিন অনুমোদন নেই: " + err.message;
+        document.getElementById("loginErr").textContent = "এই অ্যাকাউন্টের অ্যাডমিন অনুমতি নেই।";
       }
     }
 
     async function logout() {
       await sb.auth.signOut();
-      currentSession = null;
       currentAdmin = null;
       document.getElementById("appView").classList.add("hidden");
       document.getElementById("loginView").classList.remove("hidden");
     }
 
+    /* ================= NAVIGATION ================= */
     function switchTab(name) {
-      document.querySelectorAll(".tab-btn").forEach(b => {
-        b.classList.toggle("active", b.dataset.tab === name);
+      document.querySelectorAll(".nav-item, .bnav-btn").forEach(el => {
+        el.classList.toggle("active", el.dataset.tab === name);
       });
       document.querySelectorAll(".tab-panel").forEach(p => p.classList.add("hidden"));
       document.getElementById("tab-" + name).classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "instant" });
 
       if (name === "dashboard") loadDashboard();
       if (name === "campaigns") loadCampaigns();
       if (name === "claims") loadClaims();
       if (name === "users") { loadUsers(); loadFraudFlags(); }
-      if (name === "tickets") loadTickets();
-      if (name === "settings") loadSettingsAndLogs();
+      if (name === "more") loadTickets();
     }
 
-    // ==================== DASHBOARD ====================
+    function openUsersSub(sub) {
+      switchTab("users");
+      switchUsersSub(sub);
+    }
+
+    function switchUsersSub(sub) {
+      document.getElementById("segUsersBtn").classList.toggle("active", sub === "users");
+      document.getElementById("segFlagsBtn").classList.toggle("active", sub === "flags");
+      document.getElementById("subUsersPanel").classList.toggle("hidden", sub !== "users");
+      document.getElementById("subFlagsPanel").classList.toggle("hidden", sub !== "flags");
+      if (sub === "flags") loadFraudFlags();
+      else loadUsers();
+    }
+
+    function switchMoreSub(sub) {
+      document.getElementById("segTicketsBtn").classList.toggle("active", sub === "tickets");
+      document.getElementById("segSettingsBtn").classList.toggle("active", sub === "settings");
+      document.getElementById("segLogsBtn").classList.toggle("active", sub === "logs");
+      document.getElementById("subTicketsPanel").classList.toggle("hidden", sub !== "tickets");
+      document.getElementById("subSettingsPanel").classList.toggle("hidden", sub !== "settings");
+      document.getElementById("subLogsPanel").classList.toggle("hidden", sub !== "logs");
+      if (sub === "tickets") loadTickets();
+      if (sub === "settings") loadSettings();
+      if (sub === "logs") loadAuditLogs();
+    }
+
+    function setNavBadge(id, count) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      if (count > 0) {
+        el.textContent = count;
+        el.classList.remove("hidden");
+      } else {
+        el.classList.add("hidden");
+      }
+    }
+
+    /* ================= DASHBOARD ================= */
     async function loadDashboard() {
       try {
         const { stats } = await api("dashboard");
-        document.getElementById("stUsers").textContent = stats.total_users;
-        document.getElementById("stClaimed").textContent = stats.claimed_winners_count;
-        document.getElementById("stPaid").textContent = "৳" + Number(stats.total_paid_amount || 0).toLocaleString();
-        document.getElementById("stTickets").textContent = stats.open_tickets;
-        document.getElementById("stFlags").textContent = stats.open_fraud_flags;
+        document.getElementById("stUsers").textContent = Number(stats.total_users || 0).toLocaleString("en-US");
+        document.getElementById("stClaimed").textContent = Number(stats.claimed_winners_count || 0).toLocaleString("en-US");
+        document.getElementById("stPaid").textContent = fmtTaka(stats.total_paid_amount);
+        document.getElementById("stTickets").textContent = Number(stats.open_tickets || 0).toLocaleString("en-US");
+        document.getElementById("stFlags").textContent = Number(stats.open_fraud_flags || 0).toLocaleString("en-US");
 
+        setNavBadge("navClaimBadge", stats.claimed_winners_count);
+        setNavBadge("navFlagBadge", stats.open_fraud_flags);
+        setNavBadge("navTicketBadge", stats.open_tickets);
+
+        const hero = document.getElementById("heroCampaignBox");
         const c = stats.current_campaign;
-        document.getElementById("stCampaign").innerHTML = c
-          ? `<strong>${esc(c.name)}</strong> ${statusBadge(c.status)}<br>
-             শুরু: ${fmtDate(c.start_at)} | শেষ: ${fmtDate(c.end_at)}<br>
-             দাবির শেষ সময়: ${fmtDate(c.claim_deadline_at)} | মোট পুরস্কার: <strong>৳${Number(c.total_prize_amount).toLocaleString()}</strong>`
-          : "কোনো চলমান ক্যাম্পেইন নেই।";
-      } catch (e) { showToast(e.message, "err"); }
+        if (!c) {
+          hero.innerHTML = `
+            <div>
+              <div class="hero-camp-name">এখন কোনো সক্রিয় ক্যাম্পেইন নেই</div>
+              <div class="hero-dates">নতুন ১৫ দিনের টুর্নামেন্ট তৈরি করে অ্যাক্টিভ করলে খেলোয়াড়রা খেলা শুরু করতে পারবে।</div>
+            </div>
+            <div style="display:flex; justify-content:flex-end;">
+              <button class="btn btn-primary super-only" onclick="openCampaignDrawer()">নতুন ক্যাম্পেইন তৈরি করুন</button>
+            </div>
+          `;
+          if (currentAdmin?.role !== "super") {
+            hero.querySelectorAll(".super-only").forEach(el => el.classList.add("hidden"));
+          }
+          return;
+        }
+
+        const startMs = new Date(c.start_at).getTime();
+        const endMs = new Date(c.end_at).getTime();
+        const nowMs = Date.now();
+        const pct = Math.max(0, Math.min(100, Math.round(((nowMs - startMs) / Math.max(1, endMs - startMs)) * 100)));
+        const daysLeft = Math.max(0, Math.ceil((endMs - nowMs) / (1000 * 60 * 60 * 24)));
+
+        hero.innerHTML = `
+          <div>
+            <div class="hero-top-row">
+              <span class="live-dot" aria-hidden="true"></span>
+              <span style="font-size:13px; color:#cbd5e1; font-weight:600;">${c.status === "active" ? "সক্রিয় টুর্নামেন্ট" : "পুরস্কার দাবি চলছে"}</span>
+              ${statusTag(c.status)}
+            </div>
+            <div class="hero-camp-name">${esc(c.name)}</div>
+            <div class="hero-dates">শুরু: ${fmtDate(c.start_at)} • শেষ: ${fmtDate(c.end_at)}</div>
+            <div class="progress-track"><div class="progress-fill" style="width:${pct}%;"></div></div>
+            <div class="progress-meta">
+              <span class="num">${pct}% সম্পন্ন</span>
+              <span class="num">${daysLeft > 0 ? `${daysLeft} দিন বাকি` : "সময় শেষ — ফ্রিজের জন্য প্রস্তুত"}</span>
+            </div>
+          </div>
+          <div class="hero-prize-block">
+            <div class="hero-prize-label">মোট পুরস্কার পুল</div>
+            <div class="hero-prize-amount num">${fmtTaka(c.total_prize_amount)}</div>
+            <div style="font-size:12px; color:#a8b5bc; margin-bottom:12px;">দাবির শেষ সময়: ${fmtDate(c.claim_deadline_at)}</div>
+            <button class="btn btn-primary btn-sm btn-full" onclick="switchTab('campaigns')">ক্যাম্পেইন পরিচালনা করুন</button>
+          </div>
+        `;
+      } catch (e) {
+        showToast(e.message, "err");
+      }
     }
 
-    // ==================== CAMPAIGNS ====================
-    function addTierRow(rf = "", rt = "", amt = "") {
-      const div = document.createElement("div");
-      div.className = "tier-row";
-      div.innerHTML = `
-        <input type="number" class="t-from" min="1" max="100" placeholder="থেকে" value="${rf}" required />
-        <input type="number" class="t-to" min="1" max="100" placeholder="পর্যন্ত" value="${rt}" required />
-        <input type="number" class="t-amt" min="0" step="1" placeholder="টাকা (৳)" value="${amt}" required />
-        <button type="button" class="btn btn-danger btn-sm" onclick="this.parentElement.remove()">×</button>
-      `;
-      document.getElementById("tiersContainer").appendChild(div);
-    }
-
-    function initDefaultCampaignForm() {
+    /* ================= CAMPAIGNS ================= */
+    function openCampaignDrawer() {
       const now = new Date();
       const end = new Date(now.getTime() + 15 * 24 * 60 * 60 * 1000);
       const toLocal = d => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+      document.getElementById("cName").value = "";
       document.getElementById("cStart").value = toLocal(now);
       document.getElementById("cEnd").value = toLocal(end);
+      document.getElementById("cRules").value = "১৫ দিনের ক্যাম্পেইনে সর্বোচ্চ পয়েন্টধারী টপ ১০০ জন পুরস্কার পাবে। ক্যাম্পেইন শেষের ৫ দিনের মধ্যে বিকাশ বা নগদ নম্বর দিয়ে দাবি করতে হবে।";
 
       const box = document.getElementById("tiersContainer");
       box.innerHTML = "";
@@ -595,13 +1613,52 @@
       addTierRow(4, 10, 200);
       addTierRow(11, 50, 100);
       addTierRow(51, 100, 50);
+      recalcTiers();
+      document.getElementById("campaignDrawer").classList.remove("hidden");
+    }
+
+    function closeCampaignDrawer() {
+      document.getElementById("campaignDrawer").classList.add("hidden");
+    }
+
+    function addTierRow(rf = "", rt = "", amt = "") {
+      const div = document.createElement("div");
+      div.className = "tier-grid";
+      div.innerHTML = `
+        <input type="number" class="t-from num" min="1" max="100" placeholder="থেকে" value="${rf}" oninput="recalcTiers()" required />
+        <input type="number" class="t-to num" min="1" max="100" placeholder="পর্যন্ত" value="${rt}" oninput="recalcTiers()" required />
+        <input type="number" class="t-amt num" min="0" step="1" placeholder="টাকা (৳)" value="${amt}" oninput="recalcTiers()" required />
+        <button type="button" class="icon-btn" onclick="this.parentElement.remove(); recalcTiers();" aria-label="ধাপ মুছুন">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      `;
+      document.getElementById("tiersContainer").appendChild(div);
+    }
+
+    function recalcTiers() {
+      let total = 0;
+      let winners = 0;
+      document.querySelectorAll("#tiersContainer .tier-grid").forEach(r => {
+        const rf = Number(r.querySelector(".t-from").value);
+        const rt = Number(r.querySelector(".t-to").value);
+        const amt = Number(r.querySelector(".t-amt").value);
+        if (rf >= 1 && rt >= rf && amt >= 0) {
+          const cnt = rt - rf + 1;
+          winners += cnt;
+          total += cnt * amt;
+        }
+      });
+      document.getElementById("tierTotalPreview").textContent = `মোট বিজয়ী: ${winners} জন • মোট পুরস্কার পুল: ${fmtTaka(total)}`;
     }
 
     document.getElementById("createCampaignForm").addEventListener("submit", async (e) => {
       e.preventDefault();
+      const btn = document.getElementById("saveCampBtn");
+      btn.disabled = true;
+      btn.textContent = "তৈরি হচ্ছে...";
       try {
         const tiers = [];
-        document.querySelectorAll("#tiersContainer .tier-row").forEach(row => {
+        document.querySelectorAll("#tiersContainer .tier-grid").forEach(row => {
           tiers.push({
             rank_from: Number(row.querySelector(".t-from").value),
             rank_to: Number(row.querySelector(".t-to").value),
@@ -617,321 +1674,441 @@
           prize_tiers: tiers,
         });
 
-        document.getElementById("cName").value = "";
-        showToast("নতুন ক্যাম্পেইন (Draft) তৈরি হয়েছে!");
+        closeCampaignDrawer();
+        showToast("নতুন ক্যাম্পেইন (ড্রাফট) তৈরি হয়েছে।");
         loadCampaigns();
-      } catch (err) { showToast(err.message, "err"); }
+      } catch (err) {
+        showToast(err.message, "err");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "ড্রাফট তৈরি করুন";
+      }
     });
 
     async function loadCampaigns() {
+      const box = document.getElementById("campaignsList");
+      box.innerHTML = skeletonRows(3);
       try {
         const { campaigns } = await api("list_campaigns");
-        cachedCampaigns = campaigns;
-
-        // Claims ফিল্টার ড্রপডাউন আপডেট
         const sel = document.getElementById("claimCampFilter");
         const prev = sel.value;
         sel.innerHTML = `<option value="">সব ক্যাম্পেইন</option>` +
-          campaigns.map(c => `<option value="${esc(c.id)}">${esc(c.name)} (${esc(c.status)})</option>`).join("");
+          campaigns.map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join("");
         sel.value = prev;
 
-        const isSuper = currentAdmin && currentAdmin.role === "super";
-        document.getElementById("campaignsList").innerHTML = campaigns.length === 0
-          ? `<div class="card small">কোনো ক্যাম্পেইন পাওয়া যায়নি।</div>`
-          : campaigns.map(c => {
-              const tiersHtml = (c.prize_tiers || [])
-                .sort((a, b) => a.rank_from - b.rank_from)
-                .map(t => `<span class="badge b-gray" style="margin:2px;">#${t.rank_from}-${t.rank_to}: ৳${t.amount_each}</span>`)
-                .join("");
+        const isSuper = currentAdmin?.role === "super";
+        if (campaigns.length === 0) {
+          box.innerHTML = `<div class="empty-state"><strong>কোনো ক্যাম্পেইন নেই</strong>নতুন ১৫ দিনের ক্যাম্পেইন তৈরি করে শুরু করুন।</div>`;
+          return;
+        }
 
-              let actions = "";
-              if (isSuper && c.status === "draft") {
-                actions += `<button class="btn btn-sm" onclick="activateCampaign('${esc(c.id)}')">অ্যাক্টিভ করুন</button>`;
-              }
-              if (isSuper && c.status === "active") {
-                actions += `<button class="btn btn-warn btn-sm" onclick="freezeCampaign('${esc(c.id)}')">ফ্রিজ ও টপ ১০০ লক করুন</button>`;
-              }
-              return `
-                <div class="item-box">
-                  <div class="item-head">
-                    <div><strong>${esc(c.name)}</strong><div class="small mono">${esc(c.id)}</div></div>
-                    ${statusBadge(c.status)}
-                  </div>
-                  <div class="small">শুরু: ${fmtDate(c.start_at)} | শেষ: ${fmtDate(c.end_at)}</div>
-                  <div class="small">দাবির ডেডলাইন: ${fmtDate(c.claim_deadline_at)} | মোট: <strong>৳${Number(c.total_prize_amount).toLocaleString()}</strong></div>
-                  <div class="mt8">${tiersHtml}</div>
-                  ${actions ? `<div class="mt8">${actions}</div>` : ""}
+        box.innerHTML = campaigns.map(c => {
+          const tiersHtml = (c.prize_tiers || [])
+            .sort((a, b) => a.rank_from - b.rank_from)
+            .map(t => `<span class="tag tag-neutral num">#${t.rank_from}–${t.rank_to}: ${fmtTaka(t.amount_each)}</span>`)
+            .join(" ");
+
+          let actions = "";
+          if (isSuper && c.status === "draft") {
+            actions += `<button class="btn btn-primary btn-sm" onclick="confirmActivate('${esc(c.id)}', '${esc(c.name)}')">ক্যাম্পেইন চালু করুন</button>`;
+          }
+          if (isSuper && c.status === "active") {
+            actions += `<button class="btn btn-amber btn-sm" onclick="confirmFreeze('${esc(c.id)}', '${esc(c.name)}')">ফ্রিজ ও টপ ১০০ লক করুন</button>`;
+          }
+
+          return `
+            <div class="list-row">
+              <div class="row-top">
+                <div>
+                  <div class="row-title">${esc(c.name)}</div>
+                  <div class="row-sub mono">${esc(c.id)}</div>
                 </div>
-              `;
-            }).join("");
-      } catch (e) { showToast(e.message, "err"); }
+                <div style="text-align:right;">
+                  ${statusTag(c.status)}
+                  <div class="num" style="font-weight:700; font-size:17px; margin-top:4px;">${fmtTaka(c.total_prize_amount)}</div>
+                </div>
+              </div>
+              <div class="row-meta">শুরু: ${fmtDate(c.start_at)} • শেষ: ${fmtDate(c.end_at)}</div>
+              <div class="row-sub">দাবির শেষ সময়: ${fmtDate(c.claim_deadline_at)}</div>
+              ${tiersHtml ? `<div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:10px;">${tiersHtml}</div>` : ""}
+              ${actions ? `<div class="inline-action">${actions}</div>` : ""}
+            </div>
+          `;
+        }).join("");
+      } catch (e) {
+        box.innerHTML = `<div class="empty-state"><strong>লোড করা যায়নি</strong>${esc(e.message)}</div>`;
+      }
     }
 
-    async function activateCampaign(id) {
-      if (!confirm("এই ক্যাম্পেইনটি লাইভ (Active) করতে চান? (একসাথে একটিই অ্যাক্টিভ রাখা যাবে)")) return;
-      try {
-        await api("activate_campaign", { campaign_id: id });
-        showToast("ক্যাম্পেইন অ্যাক্টিভ হয়েছে!");
-        loadCampaigns(); loadDashboard();
-      } catch (e) { showToast(e.message, "err"); }
+    function confirmActivate(id, name) {
+      openModal({
+        title: "ক্যাম্পেইন চালু করুন",
+        message: `"${name}" ক্যাম্পেইনটি লাইভ করতে চান? (আগে থেকে কোনো ক্যাম্পেইন অ্যাক্টিভ থাকলে আগে সেটি ফ্রিজ করতে হবে।)`,
+        confirmText: "চালু করুন",
+        onConfirm: async () => {
+          await api("activate_campaign", { campaign_id: id });
+          showToast("ক্যাম্পেইন চালু হয়েছে।");
+          loadCampaigns(); loadDashboard();
+        }
+      });
     }
 
-    async function freezeCampaign(id) {
-      if (!confirm("ক্যাম্পেইন ফ্রিজ করে টপ ১০০ বিজয়ী লক করবেন? (শেষের সময় পার হওয়া থাকতে হবে)")) return;
-      try {
-        const res = await api("freeze_campaign", { campaign_id: id });
-        showToast(`সফল! মোট ${res.winners_locked} জন বিজয়ী লক হয়েছে।`);
-        loadCampaigns(); loadDashboard();
-      } catch (e) { showToast(e.message, "err"); }
+    function confirmFreeze(id, name) {
+      openModal({
+        title: "টপ ১০০ বিজয়ী লক করুন",
+        message: `"${name}" ক্যাম্পেইনটি ফ্রিজ করলে টপ ১০০ বিজয়ী স্থায়ীভাবে লক হবে এবং ৫ দিনের দাবি প্রক্রিয়া শুরু হবে।`,
+        confirmText: "ফ্রিজ করুন",
+        onConfirm: async () => {
+          const res = await api("freeze_campaign", { campaign_id: id });
+          showToast(`মোট ${res.winners_locked} জন বিজয়ী লক হয়েছে।`);
+          loadCampaigns(); loadDashboard();
+        }
+      });
     }
 
-    async function expireClaims() {
-      if (!confirm("মেয়াদোত্তীর্ণ সব দাবি Expired মার্ক করবেন?")) return;
-      try {
-        const res = await api("expire_claims");
-        showToast(`মোট ${res.expired_count} টি দাবি এক্সপায়ার করা হয়েছে।`);
-        loadCampaigns(); loadDashboard();
-      } catch (e) { showToast(e.message, "err"); }
+    function confirmExpireClaims() {
+      openModal({
+        title: "মেয়াদোত্তীর্ণ দাবি বন্ধ করুন",
+        message: "৫ দিনের সময়সীমা পেরিয়ে যাওয়া সব অমীমাংসিত দাবি Expired হিসেবে চিহ্নিত হবে।",
+        confirmText: "এক্সপায়ার করুন",
+        onConfirm: async () => {
+          const res = await api("expire_claims");
+          showToast(`মোট ${res.expired_count} টি দাবি এক্সপায়ার করা হয়েছে।`);
+          loadCampaigns(); loadDashboard();
+        }
+      });
     }
 
-    // ==================== CLAIMS & PAYOUTS ====================
+    /* ================= CLAIMS & PAYOUTS ================= */
     async function loadClaims() {
       const box = document.getElementById("claimsList");
-      box.innerHTML = `<div class="card small">লোড হচ্ছে...</div>`;
+      box.innerHTML = skeletonRows(3);
       try {
         const { items } = await api("list_claims", {
           campaign_id: document.getElementById("claimCampFilter").value,
           claim_status: document.getElementById("claimStatusFilter").value,
         });
 
-        box.innerHTML = items.length === 0
-          ? `<div class="card small">এই ফিল্টারে কোনো বিজয়ী বা দাবি নেই।</div>`
-          : items.map(it => {
-              const u = it.user || {};
-              const cl = it.claim;
-              const py = it.payout;
-              const walletNum = cl && cl.wallet_number ? cl.wallet_number : "";
-              const isPaid = py && py.status === "paid";
+        if (items.length === 0) {
+          box.innerHTML = `<div class="empty-state"><strong>এই ফিল্টারে কোনো দাবি নেই</strong>ক্যাম্পেইন শেষে বিজয়ীরা দাবি জমা দিলে এখানে ওয়ালেট নম্বরসহ দেখাবে।</div>`;
+          return;
+        }
 
-              return `
-                <div class="item-box">
-                  <div class="item-head">
-                    <div>
-                      <strong>#${it.rank} — ৳${Number(it.prize_amount).toLocaleString()}</strong>
-                      <span class="small">(${esc(u.display_name || "Unknown")})</span>
-                    </div>
-                    <div>${statusBadge(it.claim_status)} ${py ? statusBadge(py.status) : ""}</div>
+        box.innerHTML = items.map(it => {
+          const u = it.user || {};
+          const cl = it.claim;
+          const py = it.payout;
+          const walletNum = cl?.wallet_number || "";
+          const wType = (cl?.wallet_type || "").toLowerCase();
+          const isPaid = py && py.status === "paid";
+          const isTop3 = it.rank <= 3;
+
+          return `
+            <div class="list-row">
+              <div class="row-top">
+                <div style="display:flex; align-items:center; flex-wrap:wrap; gap:4px;">
+                  <span class="rank-pill ${isTop3 ? "rank-top" : ""}">#${it.rank}</span>
+                  <div>
+                    <div class="row-title num">${fmtTaka(it.prize_amount)} — ${esc(u.display_name || "অজ্ঞাত")}</div>
+                    <div class="row-sub">${esc(u.email)} • ফোন: <span class="mono">${esc(u.phone || "—")}</span></div>
                   </div>
-                  <div class="small">ইমেইল: ${esc(u.email)} | ফোন: ${esc(u.phone || "-")}</div>
-                  ${cl ? `
-                    <div class="mt8 small">
-                      নাম: <strong>${esc(cl.full_name)}</strong><br>
-                      ওয়ালেট: <strong>${esc((cl.wallet_type || "").toUpperCase())}</strong> —
-                      <span class="mono" style="color:#fff; font-size:14px;">${esc(walletNum || "ডিক্রিপ্ট হয়নি")}</span>
-                      ${walletNum ? `<button class="btn btn-outline btn-sm" style="margin-left:6px;" onclick="copyText('${esc(walletNum)}')">কপি</button>` : ""}
-                    </div>
-                  ` : `<div class="small mt8">এখনো দাবি জমা দেয়নি।</div>`}
-
-                  ${py ? `<div class="small mt8">পেমেন্ট TrxID: <strong class="mono">${esc(py.transaction_ref || "-")}</strong> (${fmtDate(py.paid_at)})</div>` : ""}
-
-                  ${it.claim_status === "claimed" && !isPaid ? `
-                    <div class="row mt8">
-                      <input type="text" id="trx-${esc(it.winner_id)}" placeholder="বিকাশ/নগদ TrxID লিখুন" style="margin-bottom:0;" />
-                      <button class="btn btn-sm" style="flex:0 0 auto;" onclick="markPaid('${esc(it.winner_id)}', '${esc(cl ? cl.wallet_type : "bkash")}')">Paid মার্ক করুন</button>
-                    </div>
-                  ` : ""}
                 </div>
-              `;
-            }).join("");
-      } catch (e) { box.innerHTML = `<div class="card small">ত্রুটি: ${esc(e.message)}</div>`; }
+                <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                  ${statusTag(it.claim_status)}
+                  ${py ? statusTag(py.status) : ""}
+                </div>
+              </div>
+
+              ${cl ? `
+                <div class="wallet-strip">
+                  <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                    <span class="wallet-type-tag ${esc(wType)}">${esc(wType.toUpperCase() || "WALLET")}</span>
+                    <span class="mono" style="font-size:15px; font-weight:600;">${esc(walletNum || "ডিক্রিপ্ট হয়নি")}</span>
+                    <span class="row-sub">(${esc(cl.full_name)})</span>
+                  </div>
+                  <div style="display:flex; gap:6px;">
+                    ${walletNum ? `<button class="btn btn-secondary btn-sm" onclick="copyText('${esc(walletNum)}', this)">নম্বর কপি</button>` : ""}
+                    ${!cl.verified_at && !isPaid ? `<button class="btn btn-secondary btn-sm" onclick="verifyClaim('${esc(cl.id)}')">যাচাইকৃত মার্ক</button>` : ""}
+                  </div>
+                </div>
+              ` : `<div class="row-sub" style="margin-top:8px;">খেলোয়াড় এখনো দাবি জমা দেয়নি।</div>`}
+
+              ${py && py.transaction_ref ? `
+                <div class="row-meta" style="margin-top:8px;">
+                  TrxID: <strong class="mono">${esc(py.transaction_ref)}</strong> • পরিশোধ: ${fmtDate(py.paid_at)}
+                </div>
+              ` : ""}
+
+              ${it.claim_status === "claimed" && !isPaid ? `
+                <div class="inline-action">
+                  <input type="text" id="trx-${esc(it.winner_id)}" class="mono" placeholder="বিকাশ / নগদ TrxID লিখুন" />
+                  <button class="btn btn-primary btn-sm" onclick="confirmMarkPaid('${esc(it.winner_id)}', '${esc(wType || "bkash")}', ${Number(it.prize_amount)})">পেমেন্ট নিশ্চিত করুন</button>
+                </div>
+              ` : ""}
+            </div>
+          `;
+        }).join("");
+      } catch (e) {
+        box.innerHTML = `<div class="empty-state"><strong>তথ্য লোড করা যায়নি</strong>${esc(e.message)}</div>`;
+      }
     }
 
-    async function markPaid(winnerId, method) {
-      const trx = document.getElementById("trx-" + winnerId).value.trim();
-      if (!trx) return showToast("আগে TrxID লিখুন", "err");
-      if (!confirm(`TrxID: ${trx} দিয়ে পেমেন্ট সম্পন্ন মার্ক করবেন?`)) return;
+    async function verifyClaim(claimId) {
       try {
-        await api("mark_payout", { winner_id: winnerId, status: "paid", transaction_ref: trx, method });
-        showToast("পেমেন্ট সফলভাবে রেকর্ড হয়েছে!");
-        loadClaims(); loadDashboard();
+        await api("verify_claim", { claim_id: claimId });
+        showToast("দাবিটি যাচাইকৃত হিসেবে সংরক্ষিত হয়েছে।");
+        loadClaims();
       } catch (e) { showToast(e.message, "err"); }
     }
 
-    function copyText(txt) {
-      navigator.clipboard.writeText(txt).then(() => showToast("নম্বর কপি হয়েছে: " + txt));
+    function confirmMarkPaid(winnerId, method, amount) {
+      const trx = document.getElementById("trx-" + winnerId).value.trim();
+      if (!trx) {
+        showToast("পেমেন্ট নিশ্চিত করার আগে TrxID লিখুন।", "err");
+        document.getElementById("trx-" + winnerId).focus();
+        return;
+      }
+      openModal({
+        title: "পেমেন্ট রেকর্ড নিশ্চিত করুন",
+        message: `${fmtTaka(amount)} (${method.toUpperCase()}) পেমেন্ট TrxID "${trx}" দিয়ে পরিশোধিত হিসেবে সেভ করবেন?`,
+        confirmText: "পরিশোধিত সেভ করুন",
+        onConfirm: async () => {
+          await api("mark_payout", { winner_id: winnerId, status: "paid", transaction_ref: trx, method });
+          showToast("পেমেন্ট সফলভাবে রেকর্ড হয়েছে।");
+          loadClaims(); loadDashboard();
+        }
+      });
     }
 
-    // ==================== USERS & FRAUD ====================
+    function copyText(txt, btnEl) {
+      navigator.clipboard.writeText(txt).then(() => {
+        showToast("ওয়ালেট নম্বর কপি হয়েছে: " + txt);
+        if (btnEl) {
+          const orig = btnEl.textContent;
+          btnEl.textContent = "কপি হয়েছে";
+          setTimeout(() => { btnEl.textContent = orig; }, 1600);
+        }
+      });
+    }
+
+    /* ================= USERS & FRAUD ================= */
+    document.getElementById("userSearchForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      loadUsers();
+    });
+
     async function loadUsers() {
       const box = document.getElementById("usersList");
+      box.innerHTML = skeletonRows(3);
       try {
         const search = document.getElementById("userSearch").value.trim();
         const { users } = await api("list_users", { search });
-        const isSuper = currentAdmin && currentAdmin.role === "super";
+        const isSuper = currentAdmin?.role === "super";
 
-        box.innerHTML = users.length === 0
-          ? `<div class="card small">কোনো ইউজার পাওয়া যায়নি।</div>`
-          : users.map(u => `
-            <div class="item-box">
-              <div class="item-head">
-                <div><strong>${esc(u.display_name)}</strong> <span class="small mono">(${esc(u.referral_code)})</span></div>
-                ${statusBadge(u.status)}
+        if (users.length === 0) {
+          box.innerHTML = `<div class="empty-state"><strong>কোনো খেলোয়াড় পাওয়া যায়নি</strong>অন্য নাম, ইমেইল বা রেফার কোড দিয়ে খুঁজুন।</div>`;
+          return;
+        }
+
+        box.innerHTML = users.map(u => `
+          <div class="list-row">
+            <div class="row-top">
+              <div>
+                <div class="row-title">${esc(u.display_name)} <span class="row-sub mono">(${esc(u.referral_code)})</span></div>
+                <div class="row-meta">${esc(u.email)}</div>
+                <div class="row-sub">ফোন: <span class="mono">${esc(u.phone || "—")}</span> • যোগদান: ${fmtDate(u.created_at)}</div>
               </div>
-              <div class="small">${esc(u.email)} | ফোন: ${esc(u.phone || "-")} | যোগদান: ${fmtDate(u.created_at)}</div>
-              <div class="mt8" style="display:flex; gap:6px; flex-wrap:wrap;">
-                ${u.status !== "banned" ? `<button class="btn btn-danger btn-sm" onclick="banUser('${esc(u.id)}')">ব্যান করুন</button>` : ""}
-                ${isSuper && u.status !== "active" ? `<button class="btn btn-sm" onclick="setUserStatus('${esc(u.id)}', 'active')">অ্যাক্টিভ করুন</button>` : ""}
-                ${isSuper && u.status === "active" ? `<button class="btn btn-warn btn-sm" onclick="setUserStatus('${esc(u.id)}', 'suspended')">সাসপেন্ড</button>` : ""}
-              </div>
+              ${statusTag(u.status)}
             </div>
-          `).join("");
-      } catch (e) { showToast(e.message, "err"); }
+            <div class="inline-action">
+              ${u.status !== "banned" ? `<button class="btn btn-danger-soft btn-sm" onclick="confirmBanUser('${esc(u.id)}', '${esc(u.display_name)}')">ব্যান করুন</button>` : ""}
+              ${isSuper && u.status !== "active" ? `<button class="btn btn-secondary btn-sm" onclick="setUserStatus('${esc(u.id)}', 'active')">সক্রিয় করুন</button>` : ""}
+              ${isSuper && u.status === "active" ? `<button class="btn btn-secondary btn-sm" onclick="setUserStatus('${esc(u.id)}', 'suspended')">স্থগিত করুন</button>` : ""}
+            </div>
+          </div>
+        `).join("");
+      } catch (e) {
+        box.innerHTML = `<div class="empty-state"><strong>ত্রুটি</strong>${esc(e.message)}</div>`;
+      }
     }
 
-    async function banUser(userId) {
-      const reason = prompt("ব্যান করার কারণ লিখুন (অন্তত ৩ অক্ষর):");
-      if (!reason || reason.trim().length < 3) return;
-      try {
-        await api("ban_user", { user_id: userId, reason: reason.trim() });
-        showToast("ইউজার ব্যান করা হয়েছে ও পেন্ডিং পুরস্কার বাতিল হয়েছে।");
-        loadUsers();
-      } catch (e) { showToast(e.message, "err"); }
+    function confirmBanUser(userId, name) {
+      openModal({
+        title: `"${name}" কে ব্যান করুন`,
+        message: "ব্যান করলে এই অ্যাকাউন্টের সব পেন্ডিং পুরস্কার স্বয়ংক্রিয়ভাবে বাতিল হবে এবং অডিট লগে রেকর্ড থাকবে।",
+        confirmText: "ব্যান নিশ্চিত করুন",
+        danger: true,
+        inputLabel: "ব্যান করার কারণ",
+        inputPlaceholder: "যেমন: অটো-ক্লিকার বা একাধিক ডিভাইস ফ্রড",
+        onConfirm: async (reason) => {
+          await api("ban_user", { user_id: userId, reason });
+          showToast("খেলোয়াড় ব্যান করা হয়েছে।");
+          loadUsers(); loadFraudFlags();
+        }
+      });
     }
 
     async function setUserStatus(userId, status) {
       try {
         await api("update_user_status", { user_id: userId, status });
-        showToast("স্ট্যাটাস আপডেট হয়েছে: " + status);
+        showToast("অ্যাকাউন্ট স্ট্যাটাস আপডেট হয়েছে।");
         loadUsers();
       } catch (e) { showToast(e.message, "err"); }
     }
 
     async function loadFraudFlags() {
       const box = document.getElementById("flagsList");
+      box.innerHTML = skeletonRows(2);
       try {
         const { flags } = await api("list_fraud_flags", { only_open: true });
-        box.innerHTML = flags.length === 0
-          ? `<div class="card small">কোনো ওপেন ফ্রড ফ্ল্যাগ নেই।</div>`
-          : flags.map(f => {
-              const u = Array.isArray(f.users) ? f.users[0] : (f.users || {});
-              return `
-                <div class="item-box">
-                  <div class="item-head">
-                    <strong>${esc(f.type)}</strong>
-                    ${statusBadge(f.severity)}
-                  </div>
-                  <div class="small">ইউজার: ${esc(u.display_name || f.user_id)} (${esc(u.email || "")})</div>
-                  <div class="small mono mt8">${esc(JSON.stringify(f.details || {}))}</div>
-                  <div class="mt8">
-                    <button class="btn btn-outline btn-sm" onclick="resolveFlag('${esc(f.id)}')">সমাধান (Resolve)</button>
-                    <button class="btn btn-danger btn-sm" onclick="banUser('${esc(f.user_id)}')">ইউজার ব্যান</button>
-                  </div>
+        if (flags.length === 0) {
+          box.innerHTML = `<div class="empty-state"><strong>কোনো ওপেন ফ্রড ফ্ল্যাগ নেই</strong>সব সিস্টেম স্বাভাবিক আছে।</div>`;
+          return;
+        }
+        box.innerHTML = flags.map(f => {
+          const u = Array.isArray(f.users) ? f.users[0] : (f.users || {});
+          return `
+            <div class="list-row">
+              <div class="row-top">
+                <div>
+                  <div class="row-title">${esc(f.type)}</div>
+                  <div class="row-meta">${esc(u.display_name || f.user_id)} (${esc(u.email || "")})</div>
                 </div>
-              `;
-            }).join("");
-      } catch (e) { showToast(e.message, "err"); }
+                ${statusTag(f.severity)}
+              </div>
+              <div class="row-sub mono" style="margin-top:6px; word-break:break-all;">${esc(JSON.stringify(f.details || {}))}</div>
+              <div class="inline-action">
+                <button class="btn btn-secondary btn-sm" onclick="resolveFlag('${esc(f.id)}')">সমাধান (Resolve)</button>
+                <button class="btn btn-danger-soft btn-sm" onclick="confirmBanUser('${esc(f.user_id)}', '${esc(u.display_name || "খেলোয়াড়")}')">খেলোয়াড় ব্যান</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+      } catch (e) {
+        box.innerHTML = `<div class="empty-state"><strong>ত্রুটি</strong>${esc(e.message)}</div>`;
+      }
     }
 
     async function resolveFlag(flagId) {
       try {
         await api("resolve_fraud_flag", { flag_id: flagId });
-        showToast("ফ্ল্যাগ Resolve করা হয়েছে।");
+        showToast("ফ্রড ফ্ল্যাগ সমাধান হিসেবে চিহ্নিত হয়েছে।");
         loadFraudFlags(); loadDashboard();
       } catch (e) { showToast(e.message, "err"); }
     }
 
-    // ==================== TICKETS ====================
+    /* ================= TICKETS, SETTINGS & LOGS ================= */
     async function loadTickets() {
       const box = document.getElementById("ticketsList");
+      box.innerHTML = skeletonRows(2);
       try {
         const status = document.getElementById("ticketStatusFilter").value;
         const { tickets } = await api("list_tickets", { status });
-        box.innerHTML = tickets.length === 0
-          ? `<div class="card small">কোনো টিকিট নেই।</div>`
-          : tickets.map(t => {
-              const u = Array.isArray(t.users) ? t.users[0] : (t.users || {});
-              return `
-                <div class="item-box">
-                  <div class="item-head">
-                    <strong>${esc(t.subject)}</strong>
-                    ${statusBadge(t.status)}
-                  </div>
-                  <div class="small">প্রেরক: ${esc(u.display_name || "")} (${esc(u.email || "")}) | ${fmtDate(t.created_at)}</div>
-                  <p class="mt8" style="font-size:13px;">${esc(t.message)}</p>
-                  ${t.admin_reply ? `<div class="small mt8" style="color:#34d399;">রিপ্লাই: ${esc(t.admin_reply)}</div>` : ""}
-                  <div class="mt8">
-                    <textarea id="rep-${esc(t.id)}" placeholder="অ্যাডমিনের উত্তর লিখুন...">${esc(t.admin_reply || "")}</textarea>
-                    <div class="row">
-                      <button class="btn btn-sm" onclick="replyTicket('${esc(t.id)}', 'answered')">উত্তর পাঠান</button>
-                      <button class="btn btn-outline btn-sm" onclick="replyTicket('${esc(t.id)}', 'closed')">উত্তর দিয়ে ক্লোজ</button>
-                    </div>
-                  </div>
+        if (tickets.length === 0) {
+          box.innerHTML = `<div class="empty-state"><strong>কোনো সাপোর্ট টিকিট নেই</strong>নতুন কোনো সমস্যা জমা পড়লে এখানে দেখাবে।</div>`;
+          return;
+        }
+        box.innerHTML = tickets.map(t => {
+          const u = Array.isArray(t.users) ? t.users[0] : (t.users || {});
+          return `
+            <div class="list-row">
+              <div class="row-top">
+                <div>
+                  <div class="row-title">${esc(t.subject)}</div>
+                  <div class="row-sub">${esc(u.display_name || "")} (${esc(u.email || "")}) • ${fmtDate(t.created_at)}</div>
                 </div>
-              `;
-            }).join("");
-      } catch (e) { showToast(e.message, "err"); }
+                ${statusTag(t.status)}
+              </div>
+              <p style="margin-top:8px; font-size:14px;">${esc(t.message)}</p>
+              <div style="margin-top:12px;">
+                <label for="rep-${esc(t.id)}">অ্যাডমিনের উত্তর</label>
+                <textarea id="rep-${esc(t.id)}" placeholder="খেলোয়াড়ের জন্য স্পষ্ট উত্তর লিখুন...">${esc(t.admin_reply || "")}</textarea>
+                <div class="inline-action">
+                  <button class="btn btn-primary btn-sm" onclick="replyTicket('${esc(t.id)}', 'answered')">উত্তর পাঠান</button>
+                  <button class="btn btn-secondary btn-sm" onclick="replyTicket('${esc(t.id)}', 'closed')">উত্তর দিয়ে বন্ধ করুন</button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join("");
+      } catch (e) {
+        box.innerHTML = `<div class="empty-state"><strong>ত্রুটি</strong>${esc(e.message)}</div>`;
+      }
     }
 
     async function replyTicket(ticketId, status) {
       const reply = document.getElementById("rep-" + ticketId).value.trim();
-      if (reply.length < 2) return showToast("রিপ্লাই লিখুন", "err");
+      if (reply.length < 2) return showToast("উত্তর লিখুন।", "err");
       try {
         await api("reply_ticket", { ticket_id: ticketId, admin_reply: reply, status });
-        showToast("টিকিটের উত্তর সেভ হয়েছে!");
+        showToast("টিকিটের উত্তর সংরক্ষিত হয়েছে।");
         loadTickets(); loadDashboard();
       } catch (e) { showToast(e.message, "err"); }
     }
 
-    // ==================== SETTINGS & LOGS ====================
-    async function loadSettingsAndLogs() {
-      const sBox = document.getElementById("settingsList");
-      const lBox = document.getElementById("logsList");
-      if (!currentAdmin || currentAdmin.role !== "super") {
-        sBox.innerHTML = `<div class="card small">এই অংশ শুধু Super Admin দেখতে পারবেন।</div>`;
-        lBox.innerHTML = "";
-        return;
-      }
-
+    async function loadSettings() {
+      const box = document.getElementById("settingsList");
+      box.innerHTML = skeletonRows(4);
       try {
-        const [{ settings }, { logs }] = await Promise.all([
-          api("list_settings"),
-          api("list_audit_logs"),
-        ]);
-
-        sBox.innerHTML = settings.map(s => `
-          <div class="item-box">
-            <div class="small"><strong>${esc(s.key)}</strong> — ${esc(s.description || "")}</div>
-            <div class="row mt8">
-              <input type="text" id="set-${esc(s.key)}" value="${esc(s.value)}" style="margin-bottom:0;" />
-              <button class="btn btn-sm" style="flex:0 0 auto;" onclick="saveSetting('${esc(s.key)}')">সেভ</button>
+        const { settings } = await api("list_settings");
+        box.innerHTML = settings.map(s => `
+          <div class="list-row">
+            <div class="row-title mono" style="font-size:14px;">${esc(s.key)}</div>
+            <div class="row-sub">${esc(s.description || "")}</div>
+            <div class="inline-action">
+              <input type="text" id="set-${esc(s.key)}" class="mono" value="${esc(s.value)}" />
+              <button class="btn btn-primary btn-sm" onclick="saveSetting('${esc(s.key)}')">সংরক্ষণ</button>
             </div>
           </div>
         `).join("");
-
-        lBox.innerHTML = logs.length === 0
-          ? `<div class="card small">কোনো লগ নেই।</div>`
-          : logs.map(l => {
-              const ad = Array.isArray(l.admins) ? l.admins[0] : (l.admins || {});
-              return `
-                <div class="item-box small">
-                  <strong>${esc(l.action)}</strong> (${esc(l.entity)}) — ${fmtDate(l.created_at)}<br>
-                  অ্যাডমিন: ${esc(ad.email || "-")} | আইডি: <span class="mono">${esc(l.entity_id || "-")}</span><br>
-                  <span class="mono">${esc(JSON.stringify(l.details || {}))}</span>
-                </div>
-              `;
-            }).join("");
-      } catch (e) { showToast(e.message, "err"); }
+      } catch (e) {
+        box.innerHTML = `<div class="empty-state"><strong>ত্রুটি</strong>${esc(e.message)}</div>`;
+      }
     }
 
     async function saveSetting(key) {
       const value = document.getElementById("set-" + key).value.trim();
       try {
         await api("update_setting", { key, value });
-        showToast(`${key} আপডেট হয়েছে!`);
+        showToast(`"${key}" আপডেট হয়েছে।`);
       } catch (e) { showToast(e.message, "err"); }
     }
 
-    // পেজ লোড হলে আগের সেশন চেক
+    async function loadAuditLogs() {
+      const box = document.getElementById("logsList");
+      box.innerHTML = skeletonRows(4);
+      try {
+        const { logs } = await api("list_audit_logs");
+        if (logs.length === 0) {
+          box.innerHTML = `<div class="empty-state"><strong>কোনো অডিট লগ নেই</strong>অ্যাডমিন কার্যক্রম এখানে স্বয়ংক্রিয়ভাবে রেকর্ড হবে।</div>`;
+          return;
+        }
+        box.innerHTML = logs.map(l => {
+          const ad = Array.isArray(l.admins) ? l.admins[0] : (l.admins || {});
+          return `
+            <div class="list-row">
+              <div class="row-top">
+                <strong class="mono" style="font-size:14px;">${esc(l.action)}</strong>
+                <span class="row-sub">${fmtDate(l.created_at)}</span>
+              </div>
+              <div class="row-meta">${esc(ad.email || "—")} • ${esc(l.entity)} (${esc(l.entity_id || "—")})</div>
+              <div class="row-sub mono" style="margin-top:4px; word-break:break-all;">${esc(JSON.stringify(l.details || {}))}</div>
+            </div>
+          `;
+        }).join("");
+      } catch (e) {
+        box.innerHTML = `<div class="empty-state"><strong>ত্রুটি</strong>${esc(e.message)}</div>`;
+      }
+    }
+
+    // ESC কী দিয়ে মডাল/ড্রয়ার বন্ধ করা
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        closeModal();
+        closeCampaignDrawer();
+      }
+    });
+
     initAdmin();
   </script>
 </body>

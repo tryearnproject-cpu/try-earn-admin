@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Try Earn — অ্যাডমিন প্যানেল</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #273549;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #10b981;
+      --primary-hover: #059669;
+      --danger: #ef4444;
+      --warn: #f59e0b;
+      --info: #3b82f6;
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+    .hidden { display: none !important; }
+    .container { max-width: 960px; margin: 0 auto; padding: 14px; }
+
+    /* Login */
+    .login-wrap {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .login-card {
+      width: 100%;
+      max-width: 390px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+    }
+    .brand { font-size: 22px; font-weight: 800; color: var(--primary); margin-bottom: 4px; }
+    .sub { font-size: 13px; color: var(--muted); margin-bottom: 20px; }
+
+    /* Topbar & Tabs */
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 14px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .topbar-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .admin-meta { font-size: 12px; color: var(--muted); }
+    .tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 10px 0 4px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .tab-btn {
+      flex: 0 0 auto;
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #042f2e;
+      border-color: var(--primary);
+    }
+
+    /* Cards & Grid */
+    .grid-stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin: 14px 0;
+    }
+    @media (min-width: 640px) {
+      .grid-stats { grid-template-columns: repeat(3, 1fr); }
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .stat-label { font-size: 12px; color: var(--muted); }
+    .stat-val { font-size: 24px; font-weight: 800; margin-top: 4px; color: var(--text); }
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 12px 0;
+    }
+    .section-title { font-size: 16px; font-weight: 700; }
+
+    /* Form Controls */
+    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    input, select, textarea {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 14px;
+      margin-bottom: 10px;
+      font-family: inherit;
+    }
+    textarea { min-height: 76px; resize: vertical; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .row > * { flex: 1 1 120px; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: none;
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      background: var(--primary);
+      color: #042f2e;
+    }
+    .btn:hover { background: var(--primary-hover); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-sm { padding: 6px 10px; font-size: 12px; }
+    .btn-outline { background: transparent; color: var(--text); border: 1px solid var(--border); }
+    .btn-outline:hover { background: var(--surface-2); }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-warn { background: var(--warn); color: #1e293b; }
+    .btn-info { background: var(--info); color: #fff; }
+    .btn-full { width: 100%; }
+
+    /* Badges */
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    .b-green { background: rgba(16,185,129,0.2); color: #34d399; }
+    .b-yellow { background: rgba(245,158,11,0.2); color: #fbbf24; }
+    .b-red { background: rgba(239,68,68,0.2); color: #f87171; }
+    .b-blue { background: rgba(59,130,246,0.2); color: #60a5fa; }
+    .b-gray { background: rgba(148,163,184,0.2); color: #cbd5e1; }
+
+    .item-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .item-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .small { font-size: 12px; color: var(--muted); }
+    .mt8 { margin-top: 8px; }
+    .tier-row { display: grid; grid-template-columns: 1fr 1fr 1.3fr auto; gap: 6px; margin-bottom: 6px; }
+    .tier-row input { margin-bottom: 0; padding: 8px; }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #020617;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      z-index: 99;
+      max-width: 92vw;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+    }
+    #toast.err { border-color: var(--danger); color: #fca5a5; }
+    #toast.ok { border-color: var(--primary); color: #6ee7b7; }
+  </style>
+</head>
+<body>
+
+  <!-- LOGIN SCREEN -->
+  <div id="loginView" class="login-wrap">
+    <div class="login-card">
+      <div class="brand">Try Earn Admin</div>
+      <div class="sub">অ্যাডমিন অ্যাকাউন্ট দিয়ে সাইন-ইন করুন</div>
+      <form id="loginForm">
+        <label>অ্যাডমিন ইমেইল</label>
+        <input type="email" id="loginEmail" required placeholder="admin@example.com" />
+        <label>পাসওয়ার্ড</label>
+        <input type="password" id="loginPass" required placeholder="••••••••" />
+        <button type="submit" id="loginBtn" class="btn btn-full">লগইন করুন</button>
+      </form>
+      <div id="loginErr" class="small mt8" style="color:#f87171;"></div>
+    </div>
+  </div>
+
+  <!-- MAIN APP -->
+  <div id="appView" class="hidden">
+    <div class="topbar">
+      <div class="topbar-inner">
+        <div>
+          <strong style="color:var(--primary);">Try Earn</strong>
+          <span id="roleBadge" class="badge b-blue" style="margin-left:6px;"></span>
+          <div id="adminEmailLabel" class="admin-meta"></div>
+        </div>
+        <button class="btn btn-outline btn-sm" onclick="logout()">লগআউট</button>
+      </div>
+    </div>
+
+    <div class="container">
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="dashboard" onclick="switchTab('dashboard')">ড্যাশবোর্ড</button>
+        <button class="tab-btn" data-tab="campaigns" onclick="switchTab('campaigns')">ক্যাম্পেইন</button>
+        <button class="tab-btn" data-tab="claims" onclick="switchTab('claims')">দাবি ও পেমেন্ট</button>
+        <button class="tab-btn" data-tab="users" onclick="switchTab('users')">ইউজার ও ফ্রড</button>
+        <button class="tab-btn" data-tab="tickets" onclick="switchTab('tickets')">সাপোর্ট</button>
+        <button class="tab-btn" data-tab="settings" onclick="switchTab('settings')">সেটিংস ও লগ</button>
+      </div>
+
+      <!-- TAB: DASHBOARD -->
+      <section id="tab-dashboard" class="tab-panel">
+        <div class="section-head">
+          <div class="section-title">সংক্ষিপ্ত চিত্র</div>
+          <button class="btn btn-outline btn-sm" onclick="loadDashboard()">রিফ্রেশ</button>
+        </div>
+        <div class="grid-stats">
+          <div class="card"><div class="stat-label">মোট ইউজার</div><div id="stUsers" class="stat-val">-</div></div>
+          <div class="card"><div class="stat-label">দাবিকৃত বিজয়ী</div><div id="stClaimed" class="stat-val">-</div></div>
+          <div class="card"><div class="stat-label">মোট পেমেন্ট (৳)</div><div id="stPaid" class="stat-val">-</div></div>
+          <div class="card"><div class="stat-label">ওপেন টিকিট</div><div id="stTickets" class="stat-val">-</div></div>
+          <div class="card"><div class="stat-label">ওপেন ফ্রড ফ্ল্যাগ</div><div id="stFlags" class="stat-val">-</div></div>
+        </div>
+        <div class="card">
+          <div class="section-title" style="margin-bottom:8px;">চলমান / সর্বশেষ ক্যাম্পেইন</div>
+          <div id="stCampaign" class="small">লোড হচ্ছে...</div>
+        </div>
+      </section>
+
+      <!-- TAB: CAMPAIGNS -->
+      <section id="tab-campaigns" class="tab-panel hidden">
+        <div class="section-head">
+          <div class="section-title">ক্যাম্পেইন তালিকা</div>
+          <div class="row" style="flex:0 0 auto;">
+            <button class="btn btn-warn btn-sm super-only" onclick="expireClaims()">মেয়াদোত্তীর্ণ দাবি এক্সপায়ার</button>
+            <button class="btn btn-outline btn-sm" onclick="loadCampaigns()">রিফ্রেশ</button>
+          </div>
+        </div>
+
+        <div class="card super-only">
+          <div class="section-title" style="margin-bottom:10px;">নতুন ১৫ দিনের ক্যাম্পেইন তৈরি</div>
+          <form id="createCampaignForm">
+            <label>ক্যাম্পেইনের নাম</label>
+            <input type="text" id="cName" required placeholder="যেমন: সিজন ২ - ১৫ দিনের টুর্নামেন্ট" />
+            <div class="row">
+              <div>
+                <label>শুরুর সময়</label>
+                <input type="datetime-local" id="cStart" required />
+              </div>
+              <div>
+                <label>শেষের সময়</label>
+                <input type="datetime-local" id="cEnd" required />
+              </div>
+            </div>
+            <label>নিয়মাবলি (ঐচ্ছিক)</label>
+            <textarea id="cRules" placeholder="টপ ১০০ জন পুরস্কার পাবে। ক্যাম্পেইন শেষের ৫ দিনের মধ্যে দাবি করতে হবে।"></textarea>
+
+            <div class="section-head" style="margin:6px 0;">
+              <label style="margin:0;">প্রাইজ টিয়ার (Rank From / Rank To / Amount ৳)</label>
+              <button type="button" class="btn btn-outline btn-sm" onclick="addTierRow()">+ টিয়ার যোগ</button>
+            </div>
+            <div id="tiersContainer"></div>
+            <button type="submit" class="btn btn-full mt8">ড্রাফট ক্যাম্পেইন তৈরি করুন</button>
+          </form>
+        </div>
+
+        <div id="campaignsList"></div>
+      </section>
+
+      <!-- TAB: CLAIMS & PAYOUTS -->
+      <section id="tab-claims" class="tab-panel hidden">
+        <div class="section-head">
+          <div class="section-title">বিজয়ীদের দাবি ও পেমেন্ট</div>
+          <button class="btn btn-outline btn-sm" onclick="loadClaims()">রিফ্রেশ</button>
+        </div>
+        <div class="card">
+          <div class="row">
+            <div>
+              <label>ক্যাম্পেইন</label>
+              <select id="claimCampFilter" onchange="loadClaims()">
+                <option value="">সব ক্যাম্পেইন</option>
+              </select>
+            </div>
+            <div>
+              <label>দাবির অবস্থা</label>
+              <select id="claimStatusFilter" onchange="loadClaims()">
+                <option value="">সব অবস্থা</option>
+                <option value="claimed" selected>Claimed (দাবি করেছে)</option>
+                <option value="pending">Pending (বাকি)</option>
+                <option value="expired">Expired</option>
+                <option value="void">Void</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div id="claimsList"></div>
+      </section>
+
+      <!-- TAB: USERS & FRAUD -->
+      <section id="tab-users" class="tab-panel hidden">
+        <div class="section-head">
+          <div class="section-title">ইউজার ব্যবস্থাপনা</div>
+        </div>
+        <div class="card">
+          <div class="row">
+            <input type="text" id="userSearch" placeholder="নাম, ইমেইল, ফোন বা রেফার কোড..." style="margin-bottom:0;" />
+            <button class="btn" style="flex:0 0 auto;" onclick="loadUsers()">খুঁজুন</button>
+          </div>
+        </div>
+        <div id="usersList"></div>
+
+        <div class="section-head" style="margin-top:20px;">
+          <div class="section-title">ওপেন ফ্রড ফ্ল্যাগ</div>
+          <button class="btn btn-outline btn-sm" onclick="loadFraudFlags()">রিফ্রেশ</button>
+        </div>
+        <div id="flagsList"></div>
+      </section>
+
+      <!-- TAB: SUPPORT TICKETS -->
+      <section id="tab-tickets" class="tab-panel hidden">
+        <div class="section-head">
+          <div class="section-title">সাপোর্ট টিকিট</div>
+          <div class="row" style="flex:0 0 auto;">
+            <select id="ticketStatusFilter" onchange="loadTickets()" style="margin-bottom:0; width:auto;">
+              <option value="open">Open</option>
+              <option value="answered">Answered</option>
+              <option value="closed">Closed</option>
+              <option value="">সব</option>
+            </select>
+            <button class="btn btn-outline btn-sm" onclick="loadTickets()">রিফ্রেশ</button>
+          </div>
+        </div>
+        <div id="ticketsList"></div>
+      </section>
+
+      <!-- TAB: SETTINGS & AUDIT LOGS -->
+      <section id="tab-settings" class="tab-panel hidden">
+        <div class="section-head">
+          <div class="section-title">অ্যাপ সেটিংস (শুধু Super Admin)</div>
+          <button class="btn btn-outline btn-sm" onclick="loadSettingsAndLogs()">রিফ্রেশ</button>
+        </div>
+        <div id="settingsList"></div>
+
+        <div class="section-head" style="margin-top:20px;">
+          <div class="section-title">অডিট লগ (সর্বশেষ ৫০টি)</div>
+        </div>
+        <div id="logsList"></div>
+      </section>
+    </div>
+  </div>
+
+  <div id="toast" class="hidden"></div>
+
+  <script>
+    // =========================================================================
+    // এখানে আপনার Supabase Project URL এবং Publishable (anon) Key বসান
+    // =========================================================================
+    const SUPABASE_URL = "https://lzwfdraatongxhjvhqen.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_YcuAXUIYvG_nm4PCurRpuQ_YKqhscys";
+
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    let currentSession = null;
+    let currentAdmin = null;
+    let cachedCampaigns = [];
+
+    function esc(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function fmtDate(iso) {
+      if (!iso) return "-";
+      try {
+        return new Date(iso).toLocaleString("bn-BD", { dateStyle: "medium", timeStyle: "short" });
+      } catch {
+        return iso;
+      }
+    }
+
+    function statusBadge(st) {
+      const map = {
+        active: "b-green", paid: "b-green", answered: "b-green",
+        claim_open: "b-blue", claimed: "b-blue", open: "b-blue",
+        draft: "b-yellow", pending: "b-yellow", suspended: "b-yellow",
+        closed: "b-gray", ended: "b-gray", expired: "b-gray",
+        banned: "b-red", failed: "b-red", void: "b-red", high: "b-red"
+      };
+      return `<span class="badge ${map[st] || "b-gray"}">${esc(st)}</span>`;
+    }
+
+    let toastTimer = null;
+    function showToast(msg, type = "ok") {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.className = type === "err" ? "err" : "ok";
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add("hidden"), 3500);
+    }
+
+    async function api(action, payload = {}) {
+      const { data: { session } } = await sb.auth.getSession();
+      if (!session) {
+        logout();
+        throw new Error("সেশন শেষ হয়েছে, আবার লগইন করুন");
+      }
+      currentSession = session;
+
+      const res = await fetch(`${SUPABASE_URL}/functions/v1/admin-api`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${session.access_token}`,
+          "apikey": SUPABASE_ANON_KEY,
+        },
+        body: JSON.stringify({ action, payload }),
+      });
+
+      const data = await res.json().catch(() => ({ ok: false, error: "invalid_response" }));
+      if (!res.ok || !data.ok) {
+        throw new Error(data.error || `HTTP ${res.status}`);
+      }
+      return data;
+    }
+
+    // ==================== AUTH ====================
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("loginBtn");
+      const errEl = document.getElementById("loginErr");
+      errEl.textContent = "";
+      btn.disabled = true;
+      btn.textContent = "যাচাই হচ্ছে...";
+
+      try {
+        const email = document.getElementById("loginEmail").value.trim();
+        const password = document.getElementById("loginPass").value;
+        const { error } = await sb.auth.signInWithPassword({ email, password });
+        if (error) throw error;
+        await initAdmin();
+      } catch (err) {
+        errEl.textContent = "ত্রুটি: " + (err.message || "লগইন ব্যর্থ");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "লগইন করুন";
+      }
+    });
+
+    async function initAdmin() {
+      const { data: { session } } = await sb.auth.getSession();
+      if (!session) return;
+
+      try {
+        const res = await api("me");
+        currentAdmin = res.admin;
+        document.getElementById("roleBadge").textContent = currentAdmin.role;
+        document.getElementById("adminEmailLabel").textContent = currentAdmin.email;
+
+        if (currentAdmin.role !== "super") {
+          document.querySelectorAll(".super-only").forEach(el => el.classList.add("hidden"));
+        }
+
+        document.getElementById("loginView").classList.add("hidden");
+        document.getElementById("appView").classList.remove("hidden");
+
+        initDefaultCampaignForm();
+        loadDashboard();
+        loadCampaigns();
+      } catch (err) {
+        await sb.auth.signOut();
+        document.getElementById("loginErr").textContent = "অ্যাডমিন অনুমোদন নেই: " + err.message;
+      }
+    }
+
+    async function logout() {
+      await sb.auth.signOut();
+      currentSession = null;
+      currentAdmin = null;
+      document.getElementById("appView").classList.add("hidden");
+      document.getElementById("loginView").classList.remove("hidden");
+    }
+
+    function switchTab(name) {
+      document.querySelectorAll(".tab-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.tab === name);
+      });
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.add("hidden"));
+      document.getElementById("tab-" + name).classList.remove("hidden");
+
+      if (name === "dashboard") loadDashboard();
+      if (name === "campaigns") loadCampaigns();
+      if (name === "claims") loadClaims();
+      if (name === "users") { loadUsers(); loadFraudFlags(); }
+      if (name === "tickets") loadTickets();
+      if (name === "settings") loadSettingsAndLogs();
+    }
+
+    // ==================== DASHBOARD ====================
+    async function loadDashboard() {
+      try {
+        const { stats } = await api("dashboard");
+        document.getElementById("stUsers").textContent = stats.total_users;
+        document.getElementById("stClaimed").textContent = stats.claimed_winners_count;
+        document.getElementById("stPaid").textContent = "৳" + Number(stats.total_paid_amount || 0).toLocaleString();
+        document.getElementById("stTickets").textContent = stats.open_tickets;
+        document.getElementById("stFlags").textContent = stats.open_fraud_flags;
+
+        const c = stats.current_campaign;
+        document.getElementById("stCampaign").innerHTML = c
+          ? `<strong>${esc(c.name)}</strong> ${statusBadge(c.status)}<br>
+             শুরু: ${fmtDate(c.start_at)} | শেষ: ${fmtDate(c.end_at)}<br>
+             দাবির শেষ সময়: ${fmtDate(c.claim_deadline_at)} | মোট পুরস্কার: <strong>৳${Number(c.total_prize_amount).toLocaleString()}</strong>`
+          : "কোনো চলমান ক্যাম্পেইন নেই।";
+      } catch (e) { showToast(e.message, "err"); }
+    }
+
+    // ==================== CAMPAIGNS ====================
+    function addTierRow(rf = "", rt = "", amt = "") {
+      const div = document.createElement("div");
+      div.className = "tier-row";
+      div.innerHTML = `
+        <input type="number" class="t-from" min="1" max="100" placeholder="থেকে" value="${rf}" required />
+        <input type="number" class="t-to" min="1" max="100" placeholder="পর্যন্ত" value="${rt}" required />
+        <input type="number" class="t-amt" min="0" step="1" placeholder="টাকা (৳)" value="${amt}" required />
+        <button type="button" class="btn btn-danger btn-sm" onclick="this.parentElement.remove()">×</button>
+      `;
+      document.getElementById("tiersContainer").appendChild(div);
+    }
+
+    function initDefaultCampaignForm() {
+      const now = new Date();
+      const end = new Date(now.getTime() + 15 * 24 * 60 * 60 * 1000);
+      const toLocal = d => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+      document.getElementById("cStart").value = toLocal(now);
+      document.getElementById("cEnd").value = toLocal(end);
+
+      const box = document.getElementById("tiersContainer");
+      box.innerHTML = "";
+      addTierRow(1, 1, 1000);
+      addTierRow(2, 3, 500);
+      addTierRow(4, 10, 200);
+      addTierRow(11, 50, 100);
+      addTierRow(51, 100, 50);
+    }
+
+    document.getElementById("createCampaignForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      try {
+        const tiers = [];
+        document.querySelectorAll("#tiersContainer .tier-row").forEach(row => {
+          tiers.push({
+            rank_from: Number(row.querySelector(".t-from").value),
+            rank_to: Number(row.querySelector(".t-to").value),
+            amount_each: Number(row.querySelector(".t-amt").value),
+          });
+        });
+
+        await api("create_campaign", {
+          name: document.getElementById("cName").value.trim(),
+          start_at: new Date(document.getElementById("cStart").value).toISOString(),
+          end_at: new Date(document.getElementById("cEnd").value).toISOString(),
+          rules_text: document.getElementById("cRules").value.trim(),
+          prize_tiers: tiers,
+        });
+
+        document.getElementById("cName").value = "";
+        showToast("নতুন ক্যাম্পেইন (Draft) তৈরি হয়েছে!");
+        loadCampaigns();
+      } catch (err) { showToast(err.message, "err"); }
+    });
+
+    async function loadCampaigns() {
+      try {
+        const { campaigns } = await api("list_campaigns");
+        cachedCampaigns = campaigns;
+
+        // Claims ফিল্টার ড্রপডাউন আপডেট
+        const sel = document.getElementById("claimCampFilter");
+        const prev = sel.value;
+        sel.innerHTML = `<option value="">সব ক্যাম্পেইন</option>` +
+          campaigns.map(c => `<option value="${esc(c.id)}">${esc(c.name)} (${esc(c.status)})</option>`).join("");
+        sel.value = prev;
+
+        const isSuper = currentAdmin && currentAdmin.role === "super";
+        document.getElementById("campaignsList").innerHTML = campaigns.length === 0
+          ? `<div class="card small">কোনো ক্যাম্পেইন পাওয়া যায়নি।</div>`
+          : campaigns.map(c => {
+              const tiersHtml = (c.prize_tiers || [])
+                .sort((a, b) => a.rank_from - b.rank_from)
+                .map(t => `<span class="badge b-gray" style="margin:2px;">#${t.rank_from}-${t.rank_to}: ৳${t.amount_each}</span>`)
+                .join("");
+
+              let actions = "";
+              if (isSuper && c.status === "draft") {
+                actions += `<button class="btn btn-sm" onclick="activateCampaign('${esc(c.id)}')">অ্যাক্টিভ করুন</button>`;
+              }
+              if (isSuper && c.status === "active") {
+                actions += `<button class="btn btn-warn btn-sm" onclick="freezeCampaign('${esc(c.id)}')">ফ্রিজ ও টপ ১০০ লক করুন</button>`;
+              }
+              return `
+                <div class="item-box">
+                  <div class="item-head">
+                    <div><strong>${esc(c.name)}</strong><div class="small mono">${esc(c.id)}</div></div>
+                    ${statusBadge(c.status)}
+                  </div>
+                  <div class="small">শুরু: ${fmtDate(c.start_at)} | শেষ: ${fmtDate(c.end_at)}</div>
+                  <div class="small">দাবির ডেডলাইন: ${fmtDate(c.claim_deadline_at)} | মোট: <strong>৳${Number(c.total_prize_amount).toLocaleString()}</strong></div>
+                  <div class="mt8">${tiersHtml}</div>
+                  ${actions ? `<div class="mt8">${actions}</div>` : ""}
+                </div>
+              `;
+            }).join("");
+      } catch (e) { showToast(e.message, "err"); }
+    }
+
+    async function activateCampaign(id) {
+      if (!confirm("এই ক্যাম্পেইনটি লাইভ (Active) করতে চান? (একসাথে একটিই অ্যাক্টিভ রাখা যাবে)")) return;
+      try {
+        await api("activate_campaign", { campaign_id: id });
+        showToast("ক্যাম্পেইন অ্যাক্টিভ হয়েছে!");
+        loadCampaigns(); loadDashboard();
+      } catch (e) { showToast(e.message, "err"); }
+    }
+
+    async function freezeCampaign(id) {
+      if (!confirm("ক্যাম্পেইন ফ্রিজ করে টপ ১০০ বিজয়ী লক করবেন? (শেষের সময় পার হওয়া থাকতে হবে)")) return;
+      try {
+        const res = await api("freeze_campaign", { campaign_id: id });
+        showToast(`সফল! মোট ${res.winners_locked} জন বিজয়ী লক হয়েছে।`);
+        loadCampaigns(); loadDashboard();
+      } catch (e) { showToast(e.message, "err"); }
+    }
+
+    async function expireClaims() {
+      if (!confirm("মেয়াদোত্তীর্ণ সব দাবি Expired মার্ক করবেন?")) return;
+      try {
+        const res = await api("expire_claims");
+        showToast(`মোট ${res.expired_count} টি দাবি এক্সপায়ার করা হয়েছে।`);
+        loadCampaigns(); loadDashboard();
+      } catch (e) { showToast(e.message, "err"); }
+    }
+
+    // ==================== CLAIMS & PAYOUTS ====================
+    async function loadClaims() {
+      const box = document.getElementById("claimsList");
+      box.innerHTML = `<div class="card small">লোড হচ্ছে...</div>`;
+      try {
+        const { items } = await api("list_claims", {
+          campaign_id: document.getElementById("claimCampFilter").value,
+          claim_status: document.getElementById("claimStatusFilter").value,
+        });
+
+        box.innerHTML = items.length === 0
+          ? `<div class="card small">এই ফিল্টারে কোনো বিজয়ী বা দাবি নেই।</div>`
+          : items.map(it => {
+              const u = it.user || {};
+              const cl = it.claim;
+              const py = it.payout;
+              const walletNum = cl && cl.wallet_number ? cl.wallet_number : "";
+              const isPaid = py && py.status === "paid";
+
+              return `
+                <div class="item-box">
+                  <div class="item-head">
+                    <div>
+                      <strong>#${it.rank} — ৳${Number(it.prize_amount).toLocaleString()}</strong>
+                      <span class="small">(${esc(u.display_name || "Unknown")})</span>
+                    </div>
+                    <div>${statusBadge(it.claim_status)} ${py ? statusBadge(py.status) : ""}</div>
+                  </div>
+                  <div class="small">ইমেইল: ${esc(u.email)} | ফোন: ${esc(u.phone || "-")}</div>
+                  ${cl ? `
+                    <div class="mt8 small">
+                      নাম: <strong>${esc(cl.full_name)}</strong><br>
+                      ওয়ালেট: <strong>${esc((cl.wallet_type || "").toUpperCase())}</strong> —
+                      <span class="mono" style="color:#fff; font-size:14px;">${esc(walletNum || "ডিক্রিপ্ট হয়নি")}</span>
+                      ${walletNum ? `<button class="btn btn-outline btn-sm" style="margin-left:6px;" onclick="copyText('${esc(walletNum)}')">কপি</button>` : ""}
+                    </div>
+                  ` : `<div class="small mt8">এখনো দাবি জমা দেয়নি।</div>`}
+
+                  ${py ? `<div class="small mt8">পেমেন্ট TrxID: <strong class="mono">${esc(py.transaction_ref || "-")}</strong> (${fmtDate(py.paid_at)})</div>` : ""}
+
+                  ${it.claim_status === "claimed" && !isPaid ? `
+                    <div class="row mt8">
+                      <input type="text" id="trx-${esc(it.winner_id)}" placeholder="বিকাশ/নগদ TrxID লিখুন" style="margin-bottom:0;" />
+                      <button class="btn btn-sm" style="flex:0 0 auto;" onclick="markPaid('${esc(it.winner_id)}', '${esc(cl ? cl.wallet_type : "bkash")}')">Paid মার্ক করুন</button>
+                    </div>
+                  ` : ""}
+                </div>
+              `;
+            }).join("");
+      } catch (e) { box.innerHTML = `<div class="card small">ত্রুটি: ${esc(e.message)}</div>`; }
+    }
+
+    async function markPaid(winnerId, method) {
+      const trx = document.getElementById("trx-" + winnerId).value.trim();
+      if (!trx) return showToast("আগে TrxID লিখুন", "err");
+      if (!confirm(`TrxID: ${trx} দিয়ে পেমেন্ট সম্পন্ন মার্ক করবেন?`)) return;
+      try {
+        await api("mark_payout", { winner_id: winnerId, status: "paid", transaction_ref: trx, method });
+        showToast("পেমেন্ট সফলভাবে রেকর্ড হয়েছে!");
+        loadClaims(); loadDashboard();
+      } catch (e) { showToast(e.message, "err"); }
+    }
+
+    function copyText(txt) {
+      navigator.clipboard.writeText(txt).then(() => showToast("নম্বর কপি হয়েছে: " + txt));
+    }
+
+    // ==================== USERS & FRAUD ====================
+    async function loadUsers() {
+      const box = document.getElementById("usersList");
+      try {
+        const search = document.getElementById("userSearch").value.trim();
+        const { users } = await api("list_users", { search });
+        const isSuper = currentAdmin && currentAdmin.role === "super";
+
+        box.innerHTML = users.length === 0
+          ? `<div class="card small">কোনো ইউজার পাওয়া যায়নি।</div>`
+          : users.map(u => `
+            <div class="item-box">
+              <div class="item-head">
+                <div><strong>${esc(u.display_name)}</strong> <span class="small mono">(${esc(u.referral_code)})</span></div>
+                ${statusBadge(u.status)}
+              </div>
+              <div class="small">${esc(u.email)} | ফোন: ${esc(u.phone || "-")} | যোগদান: ${fmtDate(u.created_at)}</div>
+              <div class="mt8" style="display:flex; gap:6px; flex-wrap:wrap;">
+                ${u.status !== "banned" ? `<button class="btn btn-danger btn-sm" onclick="banUser('${esc(u.id)}')">ব্যান করুন</button>` : ""}
+                ${isSuper && u.status !== "active" ? `<button class="btn btn-sm" onclick="setUserStatus('${esc(u.id)}', 'active')">অ্যাক্টিভ করুন</button>` : ""}
+                ${isSuper && u.status === "active" ? `<button class="btn btn-warn btn-sm" onclick="setUserStatus('${esc(u.id)}', 'suspended')">সাসপেন্ড</button>` : ""}
+              </div>
+            </div>
+          `).join("");
+      } catch (e) { showToast(e.message, "err"); }
+    }
+
+    async function banUser(userId) {
+      const reason = prompt("ব্যান করার কারণ লিখুন (অন্তত ৩ অক্ষর):");
+      if (!reason || reason.trim().length < 3) return;
+      try {
+        await api("ban_user", { user_id: userId, reason: reason.trim() });
+        showToast("ইউজার ব্যান করা হয়েছে ও পেন্ডিং পুরস্কার বাতিল হয়েছে।");
+        loadUsers();
+      } catch (e) { showToast(e.message, "err"); }
+    }
+
+    async function setUserStatus(userId, status) {
+      try {
+        await api("update_user_status", { user_id: userId, status });
+        showToast("স্ট্যাটাস আপডেট হয়েছে: " + status);
+        loadUsers();
+      } catch (e) { showToast(e.message, "err"); }
+    }
+
+    async function loadFraudFlags() {
+      const box = document.getElementById("flagsList");
+      try {
+        const { flags } = await api("list_fraud_flags", { only_open: true });
+        box.innerHTML = flags.length === 0
+          ? `<div class="card small">কোনো ওপেন ফ্রড ফ্ল্যাগ নেই।</div>`
+          : flags.map(f => {
+              const u = Array.isArray(f.users) ? f.users[0] : (f.users || {});
+              return `
+                <div class="item-box">
+                  <div class="item-head">
+                    <strong>${esc(f.type)}</strong>
+                    ${statusBadge(f.severity)}
+                  </div>
+                  <div class="small">ইউজার: ${esc(u.display_name || f.user_id)} (${esc(u.email || "")})</div>
+                  <div class="small mono mt8">${esc(JSON.stringify(f.details || {}))}</div>
+                  <div class="mt8">
+                    <button class="btn btn-outline btn-sm" onclick="resolveFlag('${esc(f.id)}')">সমাধান (Resolve)</button>
+                    <button class="btn btn-danger btn-sm" onclick="banUser('${esc(f.user_id)}')">ইউজার ব্যান</button>
+                  </div>
+                </div>
+              `;
+            }).join("");
+      } catch (e) { showToast(e.message, "err"); }
+    }
+
+    async function resolveFlag(flagId) {
+      try {
+        await api("resolve_fraud_flag", { flag_id: flagId });
+        showToast("ফ্ল্যাগ Resolve করা হয়েছে।");
+        loadFraudFlags(); loadDashboard();
+      } catch (e) { showToast(e.message, "err"); }
+    }
+
+    // ==================== TICKETS ====================
+    async function loadTickets() {
+      const box = document.getElementById("ticketsList");
+      try {
+        const status = document.getElementById("ticketStatusFilter").value;
+        const { tickets } = await api("list_tickets", { status });
+        box.innerHTML = tickets.length === 0
+          ? `<div class="card small">কোনো টিকিট নেই।</div>`
+          : tickets.map(t => {
+              const u = Array.isArray(t.users) ? t.users[0] : (t.users || {});
+              return `
+                <div class="item-box">
+                  <div class="item-head">
+                    <strong>${esc(t.subject)}</strong>
+                    ${statusBadge(t.status)}
+                  </div>
+                  <div class="small">প্রেরক: ${esc(u.display_name || "")} (${esc(u.email || "")}) | ${fmtDate(t.created_at)}</div>
+                  <p class="mt8" style="font-size:13px;">${esc(t.message)}</p>
+                  ${t.admin_reply ? `<div class="small mt8" style="color:#34d399;">রিপ্লাই: ${esc(t.admin_reply)}</div>` : ""}
+                  <div class="mt8">
+                    <textarea id="rep-${esc(t.id)}" placeholder="অ্যাডমিনের উত্তর লিখুন...">${esc(t.admin_reply || "")}</textarea>
+                    <div class="row">
+                      <button class="btn btn-sm" onclick="replyTicket('${esc(t.id)}', 'answered')">উত্তর পাঠান</button>
+                      <button class="btn btn-outline btn-sm" onclick="replyTicket('${esc(t.id)}', 'closed')">উত্তর দিয়ে ক্লোজ</button>
+                    </div>
+                  </div>
+                </div>
+              `;
+            }).join("");
+      } catch (e) { showToast(e.message, "err"); }
+    }
+
+    async function replyTicket(ticketId, status) {
+      const reply = document.getElementById("rep-" + ticketId).value.trim();
+      if (reply.length < 2) return showToast("রিপ্লাই লিখুন", "err");
+      try {
+        await api("reply_ticket", { ticket_id: ticketId, admin_reply: reply, status });
+        showToast("টিকিটের উত্তর সেভ হয়েছে!");
+        loadTickets(); loadDashboard();
+      } catch (e) { showToast(e.message, "err"); }
+    }
+
+    // ==================== SETTINGS & LOGS ====================
+    async function loadSettingsAndLogs() {
+      const sBox = document.getElementById("settingsList");
+      const lBox = document.getElementById("logsList");
+      if (!currentAdmin || currentAdmin.role !== "super") {
+        sBox.innerHTML = `<div class="card small">এই অংশ শুধু Super Admin দেখতে পারবেন।</div>`;
+        lBox.innerHTML = "";
+        return;
+      }
+
+      try {
+        const [{ settings }, { logs }] = await Promise.all([
+          api("list_settings"),
+          api("list_audit_logs"),
+        ]);
+
+        sBox.innerHTML = settings.map(s => `
+          <div class="item-box">
+            <div class="small"><strong>${esc(s.key)}</strong> — ${esc(s.description || "")}</div>
+            <div class="row mt8">
+              <input type="text" id="set-${esc(s.key)}" value="${esc(s.value)}" style="margin-bottom:0;" />
+              <button class="btn btn-sm" style="flex:0 0 auto;" onclick="saveSetting('${esc(s.key)}')">সেভ</button>
+            </div>
+          </div>
+        `).join("");
+
+        lBox.innerHTML = logs.length === 0
+          ? `<div class="card small">কোনো লগ নেই।</div>`
+          : logs.map(l => {
+              const ad = Array.isArray(l.admins) ? l.admins[0] : (l.admins || {});
+              return `
+                <div class="item-box small">
+                  <strong>${esc(l.action)}</strong> (${esc(l.entity)}) — ${fmtDate(l.created_at)}<br>
+                  অ্যাডমিন: ${esc(ad.email || "-")} | আইডি: <span class="mono">${esc(l.entity_id || "-")}</span><br>
+                  <span class="mono">${esc(JSON.stringify(l.details || {}))}</span>
+                </div>
+              `;
+            }).join("");
+      } catch (e) { showToast(e.message, "err"); }
+    }
+
+    async function saveSetting(key) {
+      const value = document.getElementById("set-" + key).value.trim();
+      try {
+        await api("update_setting", { key, value });
+        showToast(`${key} আপডেট হয়েছে!`);
+      } catch (e) { showToast(e.message, "err"); }
+    }
+
+    // পেজ লোড হলে আগের সেশন চেক
+    initAdmin();
+  </script>
+</body>
+</html>

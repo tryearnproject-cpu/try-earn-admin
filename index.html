@@ -59,13 +59,6 @@
 
     :focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
 
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after {
-        animation-duration: 0.01ms !important;
-        transition-duration: 0.01ms !important;
-      }
-    }
-
     /* ================= LOGIN SCREEN ================= */
     .login-shell {
       min-height: 100vh;
@@ -170,7 +163,6 @@
     .mobile-brand-name { font-weight: 700; font-size: 16px; line-height: 1.2; }
     .mobile-brand-meta { font-size: 12px; color: var(--ink-muted); }
 
-    /* Mobile Bottom Nav (5 items) */
     .bottom-nav {
       position: fixed; bottom: 0; left: 0; right: 0;
       height: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom));
@@ -192,7 +184,7 @@
       border-radius: 0 0 4px 4px; background: var(--brand);
     }
 
-    .page-wrap { max-width: 1080px; margin: 0 auto; padding: 20px 16px; }
+    .page-wrap { max-width: 1120px; margin: 0 auto; padding: 20px 16px; }
     @media (min-width: 900px) { .page-wrap { padding: 30px 32px; } }
     .page-header {
       display: flex; flex-wrap: wrap; justify-content: space-between;
@@ -338,10 +330,10 @@
     .btn-danger { background: var(--signal); color: #fff; }
     .btn-danger-soft { background: var(--signal-soft); color: var(--signal); border-color: rgba(194,59,43,0.2); }
     .btn-amber { background: var(--amber); color: #fff; }
+    .btn-cobalt { background: var(--cobalt); color: #fff; }
     .btn-sm { min-height: 36px; padding: 0 12px; font-size: 13px; }
     .btn-full { width: 100%; }
 
-    /* Segmented Tabs (scrollable on narrow phones) */
     .seg-tabs {
       display: flex; overflow-x: auto; -webkit-overflow-scrolling: touch;
       background: var(--surface); border: 1px solid var(--line);
@@ -362,18 +354,27 @@
       padding: 16px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
     }
 
-    /* ================= BANNER & THEME STUDIO ================= */
+    /* ================= BANNER, ANALYTICS & THEME STUDIO ================= */
     .banner-preview-card {
-      position: relative; width: 100%; height: 96px; border-radius: 14px; overflow: hidden;
+      position: relative; width: 100%; height: 104px; border-radius: 14px; overflow: hidden;
       display: flex; align-items: center; justify-content: space-between; padding: 14px 16px;
       color: #fff; background-size: cover; background-position: center;
       border: 1px solid rgba(0,0,0,0.08);
     }
     .banner-badge {
-      display: inline-block; font-size: 10px; font-weight: 700; padding: 2px 7px;
-      border-radius: 999px; background: rgba(255,255,255,0.22); backdrop-filter: blur(4px);
+      display: inline-block; font-size: 10px; font-weight: 700; padding: 2px 8px;
+      border-radius: 999px; background: rgba(17,24,28,0.55); color: #fff;
       margin-bottom: 4px;
     }
+    .ad-metrics-bar {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+      background: var(--canvas); border: 1px solid var(--line); border-radius: var(--radius-sm);
+      padding: 10px 12px; margin-top: 10px;
+    }
+    .ad-metric-item { text-align: center; }
+    .ad-metric-val { font-size: 18px; font-weight: 700; color: var(--ink); }
+    .ad-metric-lbl { font-size: 11px; color: var(--ink-secondary); }
+
     .studio-layout { display: grid; grid-template-columns: 1fr; gap: 18px; align-items: start; }
     @media (min-width: 960px) { .studio-layout { grid-template-columns: 330px 1fr; } }
 
@@ -393,7 +394,7 @@
     .pv-bird {
       position: absolute; left: 54px; bottom: 18px; width: 42px; height: 36px;
       border-radius: 50%; display: grid; place-items: center; z-index: 2;
-      box-shadow: 0 4px 10px rgba(0,0,0,0.2); object-fit: contain;
+      object-fit: contain;
     }
     .pv-pipe-top, .pv-pipe-bot {
       position: absolute; right: 26px; width: 44px; z-index: 1;
@@ -411,7 +412,7 @@
     .pv-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 8px; }
     .pv-stat { padding: 7px; font-size: 10px; }
     .pv-ad-strip {
-      height: 52px; border-radius: 12px; padding: 8px 10px; color: #fff;
+      height: 54px; border-radius: 12px; padding: 8px 10px; color: #fff;
       display: flex; flex-direction: column; justify-content: center; margin-bottom: 8px;
       background-size: cover; background-position: center;
     }
@@ -425,9 +426,8 @@
       font-size: 11px; font-weight: 700; color: #fff;
     }
 
-    /* Mini Game Scene Preview */
     .game-scene-preview {
-      margin-top: 12px; width: 100%; max-width: 310px; height: 148px; margin-left: auto; margin-right: auto;
+      margin-top: 12px; width: 100%; max-width: 310px; height: 152px; margin-left: auto; margin-right: auto;
       border-radius: 14px; overflow: hidden; position: relative; border: 2px solid var(--line-strong);
       background-size: cover; background-position: center;
     }
@@ -444,11 +444,14 @@
     .gs-cap-t { position: absolute; bottom: -5px; left: -4px; right: -4px; height: 9px; border-radius: 3px; }
     .gs-cap-b { position: absolute; top: -5px; left: -4px; right: -4px; height: 9px; border-radius: 3px; }
     .gs-bird {
-      position: absolute; left: 68px; top: 52px; width: 30px; height: 26px;
+      position: absolute; left: 56px; top: 52px; width: 30px; height: 26px;
       border-radius: 50%; object-fit: contain;
     }
+    .gs-rocket {
+      position: absolute; left: 124px; top: 58px; width: 28px; height: 28px;
+      object-fit: contain;
+    }
 
-    /* Asset Uploader Card */
     .asset-slot {
       border: 1px solid var(--line); border-radius: var(--radius-sm);
       padding: 10px; background: var(--surface-subtle);
@@ -471,7 +474,28 @@
     .preset-dots { display: flex; gap: 4px; margin-bottom: 6px; }
     .preset-dots span { width: 14px; height: 14px; border-radius: 50%; border: 1px solid rgba(0,0,0,0.12); }
 
-    /* Empty & Skeleton */
+    /* Sponsor Presentation Report Modal */
+    .report-box {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #fff; border-radius: 16px; padding: 20px; margin-bottom: 14px;
+    }
+    .report-kpis {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px;
+    }
+    .report-kpi {
+      background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 12px; padding: 12px; text-align: center;
+    }
+    .report-kpi-val { font-size: 22px; font-weight: 700; color: #38bdf8; }
+    .report-kpi-lbl { font-size: 11.5px; color: #cbd5e1; margin-top: 2px; }
+
+    @media print {
+      body * { visibility: hidden; }
+      #sponsorReportSheet, #sponsorReportSheet * { visibility: visible; }
+      #sponsorReportSheet { position: fixed; inset: 0; max-width: 100%; box-shadow: none; }
+      .no-print { display: none !important; }
+    }
+
     .empty-state { padding: 36px 20px; text-align: center; color: var(--ink-secondary); }
     .empty-state strong { display: block; color: var(--ink); font-size: 16px; margin-bottom: 4px; }
     .skel {
@@ -481,14 +505,13 @@
     }
     @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
 
-    /* ================= MODAL & DRAWER ================= */
     .overlay {
       position: fixed; inset: 0; background: rgba(17, 24, 28, 0.56); z-index: 60;
       display: flex; align-items: flex-end; justify-content: center; padding: 0;
     }
     @media (min-width: 640px) { .overlay { align-items: center; padding: 20px; } }
     .sheet {
-      width: 100%; max-width: 540px; max-height: 92vh; overflow-y: auto;
+      width: 100%; max-width: 560px; max-height: 92vh; overflow-y: auto;
       background: var(--surface); border-radius: 18px 18px 0 0; padding: 20px;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.28);
     }
@@ -531,14 +554,14 @@
       </div>
 
       <div class="login-copy">
-        <h1>১৫ দিনের টুর্নামেন্ট, লাইভ স্কিন স্টুডিও ও নিরাপদ পেমেন্ট।</h1>
-        <p>ক্যাম্পেইন, টপ ১০০ পেমেন্ট, স্পনসর অ্যাড ব্যানার এবং ফ্ল্যাপি বার্ড গেমের ভিজ্যুয়াল—সবকিছু এক কনসোল থেকেই নিয়ন্ত্রণ করুন।</p>
+        <h1>সিজনাল থিম, স্পনসর রিপোর্ট ও টুর্নামেন্ট কন্ট্রোল।</h1>
+        <p>গ্রীষ্ম-বর্ষা-শীত থিম, রকেট ও GIF ব্যাকগ্রাউন্ড, লিডারবোর্ড মুকুট-স্তম্ভ, নোটিফিকেশন এবং টপ ১০০ পেমেন্ট—সবকিছু এক জায়গা থেকেই নিয়ন্ত্রণ করুন।</p>
       </div>
 
       <div class="login-pillars">
-        <div><div class="pillar-val num">15 দিন</div><div class="pillar-lbl">ক্যাম্পেইন চক্র</div></div>
-        <div><div class="pillar-val num">Top 100</div><div class="pillar-lbl">অটো-লক বিজয়ী</div></div>
-        <div><div class="pillar-val num">Live UI</div><div class="pillar-lbl">রিমোট থিম ও ব্যানার</div></div>
+        <div><div class="pillar-val num">A–Z UI</div><div class="pillar-lbl">সিজনাল কাস্টমাইজ</div></div>
+        <div><div class="pillar-val num">Sponsor</div><div class="pillar-lbl">ভিউ ও CTR রিপোর্ট</div></div>
+        <div><div class="pillar-val num">Alerts</div><div class="pillar-lbl">ইন-অ্যাপ নোটিফিকেশন</div></div>
       </div>
     </div>
 
@@ -597,7 +620,7 @@
         </button>
         <button class="nav-item" data-tab="more" onclick="switchTab('more')">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-          ইউজার ও সিস্টেম
+          ইউজার, বার্তা ও সিস্টেম
           <span id="navMoreBadge" class="nav-badge hidden">0</span>
         </button>
       </nav>
@@ -678,24 +701,24 @@
           <div class="quick-grid">
             <div class="quick-card">
               <div>
-                <strong style="font-size:15px;">স্পনসর ব্যানার ও গেম স্কিন</strong>
-                <div class="row-meta">প্লে বাটনের ওপরের স্লাইডিং অ্যাড ও ফ্ল্যাপি বার্ডের লুক বদলান</div>
+                <strong style="font-size:15px;">সিজনাল থিম ও গেম স্কিন (A–Z)</strong>
+                <div class="row-meta">গ্রীষ্ম-বর্ষা-শীত থিম, রকেট, GIF ব্যাকগ্রাউন্ড ও মুকুট-স্তম্ভ বদলান</div>
               </div>
-              <button class="btn btn-primary btn-sm" onclick="switchTab('studio')">স্টুডিও খুলুন</button>
+              <button class="btn btn-primary btn-sm" onclick="switchTab('studio'); switchStudioSub('theme');">ডিজাইন স্টুডিও খুলুন</button>
             </div>
             <div class="quick-card">
               <div>
-                <strong style="font-size:15px;">বিকাশ ও নগদ পেমেন্ট কিউ</strong>
-                <div class="row-meta">বিজয়ীদের ডিক্রিপ্টেড ওয়ালেট নম্বর দেখে পরিশোধ রেকর্ড করুন</div>
+                <strong style="font-size:15px;">স্পনসর অ্যাড ও প্রেজেন্টেশন</strong>
+                <div class="row-meta">স্পনসর ব্যানারের ভিউ-ক্লিক সামারি ও AdMob ব্যানার নিয়ন্ত্রণ করুন</div>
               </div>
-              <button class="btn btn-secondary btn-sm" onclick="switchTab('claims')">পেমেন্ট দেখুন</button>
+              <button class="btn btn-secondary btn-sm" onclick="switchTab('studio'); switchStudioSub('banners');">অ্যাড ও রিপোর্ট দেখুন</button>
             </div>
             <div class="quick-card">
               <div>
-                <strong style="font-size:15px;">খেলোয়াড় ও অ্যান্টি-চিট</strong>
-                <div class="row-meta">ইউজার অনুসন্ধান, ব্যান ও ফ্রড ফ্ল্যাগ রিভিউ করুন</div>
+                <strong style="font-size:15px;">জরুরি নোটিফিকেশন ও সাপোর্ট</strong>
+                <div class="row-meta">সব ইউজারকে জরুরি বার্তা পাঠান বা সাপোর্ট টিকিটের উত্তর দিন</div>
               </div>
-              <button class="btn btn-secondary btn-sm" onclick="openMoreSub('users')">পরিচালনা করুন</button>
+              <button class="btn btn-secondary btn-sm" onclick="openMoreSub('notify')">বার্তা পাঠান</button>
             </div>
           </div>
         </section>
@@ -754,7 +777,7 @@
           <div class="page-header">
             <div>
               <h1 class="page-title">ব্যানার ও ডিজাইন স্টুডিও</h1>
-              <p class="page-desc">অ্যাপ আপডেট ছাড়াই ড্যাশবোর্ডের অ্যাড ব্যানার, রঙ ও ফ্ল্যাপি বার্ড স্কিন বদলান</p>
+              <p class="page-desc">অ্যাপ আপডেট ছাড়াই সিজনাল থিম, বাটন, রকেট, GIF ব্যাকগ্রাউন্ড ও বিজ্ঞাপন বদলান</p>
             </div>
             <div class="header-actions">
               <span id="themeVersionBadge" class="tag tag-neutral num">ভার্সন —</span>
@@ -762,32 +785,79 @@
           </div>
 
           <div class="seg-tabs" role="tablist">
-            <button id="segBannersBtn" class="seg-btn active" onclick="switchStudioSub('banners')">স্পনসর অ্যাড ব্যানার</button>
-            <button id="segThemeBtn" class="seg-btn" onclick="switchStudioSub('theme')">ড্যাশবোর্ড ও গেম স্কিন</button>
+            <button id="segBannersBtn" class="seg-btn active" onclick="switchStudioSub('banners')">১. বিজ্ঞাপন ও স্পনসর রিপোর্ট</button>
+            <button id="segThemeBtn" class="seg-btn" onclick="switchStudioSub('theme')">২. সিজনাল থিম ও রঙ (A–Z)</button>
+            <button id="segAssetsBtn" class="seg-btn" onclick="switchStudioSub('assets')">৩. রকেট, GIF, মুকুট ও অ্যাভাটার</button>
           </div>
 
-          <!-- SUB: SPONSOR BANNERS -->
+          <!-- SUB 1: SPONSOR BANNERS + ADMOB CONTROL -->
           <div id="subBannersPanel">
+            <!-- AdMob & Banner Mode Settings -->
+            <div class="panel super-only">
+              <div class="panel-head">
+                <div>
+                  <div class="panel-title">ব্যানার বিজ্ঞাপন ও রিওয়ার্ড নিয়ন্ত্রণ (Sponsor + AdMob)</div>
+                  <div class="row-sub">স্পনসর না থাকলে AdMob ব্যানার চালু রাখুন; প্রোফাইলেও AdMob ব্যানার নিয়ন্ত্রণ করুন</div>
+                </div>
+                <button type="button" id="saveAdConfigBtn" class="btn btn-primary btn-sm" onclick="saveAdConfiguration()">বিজ্ঞাপন সেটিংস সেভ করুন</button>
+              </div>
+              <div class="panel-body">
+                <div class="form-grid-3">
+                  <div class="field">
+                    <label for="adBannerMode">ড্যাশবোর্ড ব্যানারের ধরন</label>
+                    <select id="adBannerMode">
+                      <option value="sponsor">শুধু স্পনসর ব্যানার (Sponsor Only)</option>
+                      <option value="admob">শুধু AdMob ব্যানার (AdMob Only)</option>
+                      <option value="both">স্পনসর + AdMob দুটিই (Both)</option>
+                      <option value="off">ব্যানার বন্ধ রাখুন (Off)</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="adPlaysPerAd">প্রতি অ্যাডে প্লে পয়েন্ট (1 Ad = ? Plays)</label>
+                    <input type="number" id="adPlaysPerAd" class="num" min="1" max="50" value="1" />
+                  </div>
+                  <div class="field">
+                    <label for="adProfileEnabled">প্রোফাইল পেজে AdMob ব্যানার</label>
+                    <select id="adProfileEnabled">
+                      <option value="true">চালু রাখুন (Enabled)</option>
+                      <option value="false">বন্ধ রাখুন (Disabled)</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="form-grid-2">
+                  <div class="field" style="margin-bottom:0;">
+                    <label for="adDashUnitId">ড্যাশবোর্ড AdMob Banner Unit ID</label>
+                    <input type="text" id="adDashUnitId" class="mono" placeholder="ca-app-pub-..." />
+                  </div>
+                  <div class="field" style="margin-bottom:0;">
+                    <label for="adProfileUnitId">প্রোফাইল AdMob Banner Unit ID</label>
+                    <input type="text" id="adProfileUnitId" class="mono" placeholder="ca-app-pub-..." />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Sponsor Banners List + Analytics -->
             <div class="panel">
               <div class="panel-head">
                 <div>
-                  <div class="panel-title">স্লাইডিং অ্যাড ব্যানার তালিকা</div>
-                  <div class="row-sub">ড্যাশবোর্ডে প্লে কার্ডের ওপরে পাশ থেকে পাশে স্লাইড হবে</div>
+                  <div class="panel-title">স্পনসর ব্যানার তালিকা ও ভিউ সামারি</div>
+                  <div class="row-sub">স্পনসরকে দেখানোর জন্য প্রতিটি ব্যানারের পাশে “প্রেজেন্টেশন রিপোর্ট” বাটনে চাপুন</div>
                 </div>
-                <button class="btn btn-primary btn-sm super-only" onclick="openBannerDrawer()">+ নতুন ব্যানার</button>
+                <button class="btn btn-primary btn-sm super-only" onclick="openBannerDrawer()">+ নতুন স্পনসর ব্যানার</button>
               </div>
               <div id="bannersList"></div>
             </div>
           </div>
 
-          <!-- SUB: THEME & GAME SKIN STUDIO -->
+          <!-- SUB 2: SEASONAL THEME & A-Z COLORS -->
           <div id="subThemePanel" class="hidden">
             <div class="studio-layout">
               <!-- Live Interactive Preview -->
               <div class="preview-sticky">
                 <div class="panel">
                   <div class="panel-head">
-                    <div class="panel-title">লাইভ অ্যাপ প্রিভিউ</div>
+                    <div class="panel-title">লাইভ অ্যাপ ও গেম প্রিভিউ</div>
                     <span class="row-sub">সেভের আগে দেখুন</span>
                   </div>
                   <div class="panel-body">
@@ -801,7 +871,7 @@
                       <div class="pv-body">
                         <div id="pvCampCard" class="pv-card">
                           <div style="font-size:9px; opacity:0.65;">Ongoing campaign</div>
-                          <div style="font-size:12px; font-weight:700;">Championship #1</div>
+                          <div style="font-size:12px; font-weight:700;">Winter Tournament</div>
                           <div class="pv-cd-grid">
                             <div id="pvCd1" class="pv-cd-box num">12d</div>
                             <div id="pvCd2" class="pv-cd-box num">05h</div>
@@ -829,11 +899,11 @@
 
                     <div id="pvGameScene" class="game-scene-preview" aria-label="ফ্ল্যাপি বার্ড গেম প্রিভিউ">
                       <div id="gsBirdWrap" class="gs-bird"></div>
+                      <div id="gsRocketWrap" class="gs-rocket"></div>
                       <div id="gsPipeT" class="gs-pipe-t"><div id="gsCapT" class="gs-cap-t"></div></div>
                       <div id="gsPipeB" class="gs-pipe-b"><div id="gsCapB" class="gs-cap-b"></div></div>
                       <div id="gsGround" class="gs-ground"></div>
                     </div>
-                    <div class="row-sub" style="text-align:center; margin-top:8px;">ফিজিক্স হিটবক্স সার্ভারের সাথে লক থাকে — শুধু ভিজ্যুয়াল স্কিন বদলায়</div>
                   </div>
                 </div>
               </div>
@@ -841,42 +911,42 @@
               <!-- Controls Column -->
               <div>
                 <form id="themeForm">
-                  <!-- Presets -->
+                  <!-- Seasonal Presets -->
                   <div class="panel">
-                    <div class="panel-head"><div class="panel-title">১. রেডিমেড ডিজাইন প্রিসেট</div></div>
+                    <div class="panel-head"><div class="panel-title">১. এক ক্লিকে সিজনাল থিম (গ্রীষ্ম, বর্ষা, শীত)</div></div>
                     <div class="panel-body">
                       <div class="preset-grid">
-                        <button type="button" class="preset-card" data-preset="classic_championship" onclick="applyPreset('classic_championship')">
-                          <div class="preset-dots"><span style="background:#132645"></span><span style="background:#C64319"></span><span style="background:#4AC948"></span></div>
-                          <strong style="font-size:13px;">চ্যাম্পিয়নশিপ</strong>
-                          <div class="row-sub">ক্লাসিক নেভি ও আকাশ</div>
+                        <button type="button" class="preset-card" data-preset="summer_sun" onclick="applyPreset('summer_sun')">
+                          <div class="preset-dots"><span style="background:#EA580C"></span><span style="background:#FACC15"></span><span style="background:#38BDF8"></span></div>
+                          <strong style="font-size:13px;">☀️ গ্রীষ্ম (Summer)</strong>
+                          <div class="row-sub">সোনালী রোদ ও কমলা বাটন</div>
                         </button>
-                        <button type="button" class="preset-card" data-preset="emerald_tournament" onclick="applyPreset('emerald_tournament')">
-                          <div class="preset-dots"><span style="background:#0B5D4B"></span><span style="background:#F5B700"></span><span style="background:#65B8A6"></span></div>
-                          <strong style="font-size:13px;">পান্না টুর্নামেন্ট</strong>
-                          <div class="row-sub">সবুজ ও সোনালী</div>
+                        <button type="button" class="preset-card" data-preset="rainy_monsoon" onclick="applyPreset('rainy_monsoon')">
+                          <div class="preset-dots"><span style="background:#0F766E"></span><span style="background:#0284C7"></span><span style="background:#10B981"></span></div>
+                          <strong style="font-size:13px;">🌧️ বর্ষা (Rainy)</strong>
+                          <div class="row-sub">মেঘলা নীল ও সবুজ প্রকৃতি</div>
+                        </button>
+                        <button type="button" class="preset-card" data-preset="winter_frost" onclick="applyPreset('winter_frost')">
+                          <div class="preset-dots"><span style="background:#1D4ED8"></span><span style="background:#38BDF8"></span><span style="background:#E0F2FE"></span></div>
+                          <strong style="font-size:13px;">❄️ শীত (Winter)</strong>
+                          <div class="row-sub">বরফ-নীল ও তুষার থিম</div>
                         </button>
                         <button type="button" class="preset-card" data-preset="esports_night" onclick="applyPreset('esports_night')">
                           <div class="preset-dots"><span style="background:#0F172A"></span><span style="background:#F59E0B"></span><span style="background:#14B8A6"></span></div>
-                          <strong style="font-size:13px;">নাইট অ্যারেনা</strong>
-                          <div class="row-sub">ডার্ক ই-স্পোর্টস</div>
-                        </button>
-                        <button type="button" class="preset-card" data-preset="arcade_day" onclick="applyPreset('arcade_day')">
-                          <div class="preset-dots"><span style="background:#0F766E"></span><span style="background:#EA580C"></span><span style="background:#38BDF8"></span></div>
-                          <strong style="font-size:13px;">ডে আর্ক্যাড</strong>
-                          <div class="row-sub">উজ্জ্বল ও ফ্রেন্ডলি</div>
+                          <strong style="font-size:13px;">🌙 নাইট অ্যারেনা</strong>
+                          <div class="row-sub">ডার্ক ই-স্পোর্টস মোড</div>
                         </button>
                       </div>
                     </div>
                   </div>
 
-                  <!-- Dashboard & Banner Layout -->
+                  <!-- App Name & Layout -->
                   <div class="panel">
-                    <div class="panel-head"><div class="panel-title">২. ড্যাশবোর্ড ও ব্যানার সেটিংস</div></div>
+                    <div class="panel-head"><div class="panel-title">২. অ্যাপের নাম, লেআউট ও বাটন সেটিংস</div></div>
                     <div class="panel-body">
                       <div class="form-grid-2">
                         <div class="field">
-                          <label for="thAppName">অ্যাপের নাম</label>
+                          <label for="thAppName">অ্যাপের নাম (ড্যাশবোর্ডের ওপরে দেখাবে)</label>
                           <input type="text" id="thAppName" oninput="renderThemePreview()" required />
                         </div>
                         <div class="field">
@@ -893,7 +963,7 @@
                         <div class="field">
                           <label for="thBannerPos">অ্যাড ব্যানারের অবস্থান</label>
                           <select id="thBannerPos" onchange="renderThemePreview()">
-                            <option value="above_play">প্লে কার্ডের ওপরে (ছবির মতো)</option>
+                            <option value="above_play">প্লে কার্ডের ওপরে</option>
                             <option value="below_play">প্লে কার্ডের নিচে</option>
                             <option value="hidden">ব্যানার লুকানো রাখুন</option>
                           </select>
@@ -908,7 +978,7 @@
                         </div>
                       </div>
 
-                      <div class="form-grid-2">
+                      <div class="form-grid-3">
                         <div class="field">
                           <label>মূল বাটন ও কাউন্টডাউন রঙ</label>
                           <div class="color-pair">
@@ -917,7 +987,14 @@
                           </div>
                         </div>
                         <div class="field">
-                          <label>সেকেন্ড হাইলাইট / অ্যাকসেন্ট রঙ</label>
+                          <label>বাটনের লেখার রঙ</label>
+                          <div class="color-pair">
+                            <input type="color" id="thBtnTextPick" oninput="syncColor('thBtnText', this.value)" />
+                            <input type="text" id="thBtnText" maxlength="7" oninput="syncColorText('thBtnText', this.value)" />
+                          </div>
+                        </div>
+                        <div class="field">
+                          <label>অ্যাকসেন্ট / হাইলাইট রঙ</label>
                           <div class="color-pair">
                             <input type="color" id="thAccentPick" oninput="syncColor('thAccent', this.value)" />
                             <input type="text" id="thAccent" maxlength="7" oninput="syncColorText('thAccent', this.value)" />
@@ -937,13 +1014,20 @@
                             <input type="text" id="thSurface" maxlength="7" oninput="syncColorText('thSurface', this.value)" />
                           </div>
                         </div>
+                        <div class="field">
+                          <label>কার্ড ব্যাকগ্রাউন্ড রঙ</label>
+                          <div class="color-pair">
+                            <input type="color" id="thCardBgPick" oninput="syncColor('thCardBg', this.value)" />
+                            <input type="text" id="thCardBg" maxlength="7" oninput="syncColorText('thCardBg', this.value)" />
+                          </div>
+                        </div>
                       </div>
                     </div>
                   </div>
 
-                  <!-- Flappy Bird Colors -->
+                  <!-- Game & Leaderboard Podium Colors -->
                   <div class="panel">
-                    <div class="panel-head"><div class="panel-title">৩. ফ্ল্যাপি বার্ড গেমের রঙ (ছবি না দিলে ব্যবহৃত হবে)</div></div>
+                    <div class="panel-head"><div class="panel-title">৩. গেম ও লিডারবোর্ড স্তম্ভের রঙ</div></div>
                     <div class="panel-body">
                       <div class="form-grid-3">
                         <div class="field">
@@ -988,47 +1072,97 @@
                             <input type="text" id="thGroundColor" maxlength="7" oninput="syncColorText('thGroundColor', this.value)" />
                           </div>
                         </div>
+                        <div class="field">
+                          <label>লিডারবোর্ড ১ম স্তম্ভের রঙ</label>
+                          <div class="color-pair">
+                            <input type="color" id="thPod1Pick" oninput="syncColor('thPod1', this.value)" />
+                            <input type="text" id="thPod1" maxlength="7" oninput="syncColorText('thPod1', this.value)" />
+                          </div>
+                        </div>
+                        <div class="field">
+                          <label>লিডারবোর্ড ২য় স্তম্ভের রঙ</label>
+                          <div class="color-pair">
+                            <input type="color" id="thPod2Pick" oninput="syncColor('thPod2', this.value)" />
+                            <input type="text" id="thPod2" maxlength="7" oninput="syncColorText('thPod2', this.value)" />
+                          </div>
+                        </div>
+                        <div class="field">
+                          <label>লিডারবোর্ড ৩য় স্তম্ভের রঙ</label>
+                          <div class="color-pair">
+                            <input type="color" id="thPod3Pick" oninput="syncColor('thPod3', this.value)" />
+                            <input type="text" id="thPod3" maxlength="7" oninput="syncColorText('thPod3', this.value)" />
+                          </div>
+                        </div>
                       </div>
-                    </div>
-                  </div>
-
-                  <!-- Custom Image Assets -->
-                  <div class="panel">
-                    <div class="panel-head">
-                      <div>
-                        <div class="panel-title">৪. কাস্টম ছবি ও স্কিন আপলোড (ঐচ্ছিক)</div>
-                        <div class="row-sub">মোবাইল থেকে যেকোনো ছবি দিলে অটো-কম্প্রেস হয়ে আপলোড হবে</div>
-                      </div>
-                    </div>
-                    <div class="panel-body">
-                      <div class="form-grid-3" id="assetSlotsGrid"></div>
                     </div>
                   </div>
 
                   <div class="inline-action super-only" style="justify-content:flex-end;">
                     <button type="button" class="btn btn-secondary" onclick="loadTheme()">রিসেট</button>
-                    <button type="submit" id="saveThemeBtn" class="btn btn-primary">ডিজাইন ও স্কিন লাইভ সেভ করুন</button>
+                    <button type="submit" id="saveThemeBtn" class="btn btn-primary">থিম ও রঙ লাইভ সেভ করুন</button>
                   </div>
                 </form>
               </div>
             </div>
           </div>
+
+          <!-- SUB 3: CUSTOM GAME, ROCKET, GIF, CROWNS, PODIUMS & 5 AVATARS -->
+          <div id="subAssetsPanel" class="hidden">
+            <div class="panel">
+              <div class="panel-head">
+                <div>
+                  <div class="panel-title">১. গেম ও রকেট গ্রাফিক্স (গেমের ব্যাকগ্রাউন্ডে GIF-ও দিতে পারবেন)</div>
+                  <div class="row-sub">ছবি আপলোড করার পর নিচের “সব ছবি ও স্কিন সেভ করুন” বাটনে চাপুন</div>
+                </div>
+                <button type="button" class="btn btn-primary btn-sm super-only" onclick="saveAllCustomAssets()">সব ছবি ও স্কিন সেভ করুন</button>
+              </div>
+              <div class="panel-body">
+                <div class="form-grid-3" id="gameAssetSlotsGrid"></div>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-head">
+                <div>
+                  <div class="panel-title">২. লিডারবোর্ড মুকুট (Crown) ও স্তম্ভ (Podium) ছবি</div>
+                  <div class="row-sub">১ম, ২য় ও ৩য় স্থানের মুকুট এবং স্তম্ভের কাস্টম ছবি বসান</div>
+                </div>
+              </div>
+              <div class="panel-body">
+                <div class="form-grid-3" id="leaderboardAssetSlotsGrid"></div>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-head">
+                <div>
+                  <div class="panel-title">৩. প্রোফাইল এডিটের ৫টি ডিফল্ট অ্যাভাটার</div>
+                  <div class="row-sub">খেলোয়াড়রা প্রোফাইল এডিট করার সময় এই ৫টি ছবি বেছে নিতে পারবে</div>
+                </div>
+                <button type="button" class="btn btn-primary btn-sm super-only" onclick="saveAllCustomAssets()">সব ছবি ও স্কিন সেভ করুন</button>
+              </div>
+              <div class="panel-body">
+                <div class="form-grid-3" id="avatarAssetSlotsGrid"></div>
+              </div>
+            </div>
+          </div>
         </section>
 
-        <!-- ==================== TAB 5: USERS, FRAUD, SUPPORT, SETTINGS, LOGS ==================== -->
+        <!-- ==================== TAB 5: USERS, NOTIFICATIONS, FRAUD, SUPPORT, SETTINGS, LOGS ==================== -->
         <section id="tab-more" class="tab-panel hidden">
           <div class="page-header">
             <div>
-              <h1 class="page-title">খেলোয়াড়, সাপোর্ট ও সিস্টেম</h1>
-              <p class="page-desc">অ্যাকাউন্ট নিয়ন্ত্রণ, অ্যান্টি-চিট ফ্ল্যাগ, টিকিট, সেটিংস ও অডিট লগ</p>
+              <h1 class="page-title">খেলোয়াড়, নোটিফিকেশন ও সিস্টেম</h1>
+              <p class="page-desc">জরুরি বার্তা পাঠানো, সাপোর্ট উত্তর, অ্যাকাউন্ট নিয়ন্ত্রণ ও সেটিংস</p>
             </div>
           </div>
 
           <div class="seg-tabs" role="tablist">
             <button id="segUsersBtn" class="seg-btn active" onclick="switchMoreSub('users')">খেলোয়াড়</button>
+            <button id="segNotifyBtn" class="seg-btn super-only" onclick="switchMoreSub('notify')">নোটিফিকেশন পাঠান</button>
+            <button id="segTicketsBtn" class="seg-btn" onclick="switchMoreSub('tickets')">সাপোর্ট টিকিট</button>
             <button id="segFlagsBtn" class="seg-btn" onclick="switchMoreSub('flags')">ফ্রড ফ্ল্যাগ</button>
-            <button id="segTicketsBtn" class="seg-btn" onclick="switchMoreSub('tickets')">সাপোর্ট</button>
-            <button id="segSettingsBtn" class="seg-btn super-only" onclick="switchMoreSub('settings')">সেটিংস</button>
+            <button id="segSettingsBtn" class="seg-btn super-only" onclick="switchMoreSub('settings')">সব সেটিংস</button>
             <button id="segLogsBtn" class="seg-btn super-only" onclick="switchMoreSub('logs')">অডিট লগ</button>
           </div>
 
@@ -1042,6 +1176,52 @@
               </div>
             </div>
             <div id="usersList" class="panel"></div>
+          </div>
+
+          <!-- NOTIFICATIONS SENDER -->
+          <div id="subNotifyPanel" class="hidden">
+            <div class="panel">
+              <div class="panel-head">
+                <div>
+                  <div class="panel-title">অ্যাপের নোটিফিকেশন বক্সে জরুরি বার্তা পাঠান</div>
+                  <div class="row-sub">পাঠানোর সাথে সাথেই ইউজারদের ড্যাশবোর্ডের নোটিফিকেশন আইকনে লাল ব্যাজ দেখাবে</div>
+                </div>
+              </div>
+              <div class="panel-body">
+                <form id="sendNotifyForm">
+                  <div class="form-grid-2">
+                    <div class="field">
+                      <label for="ntTargetType">প্রাপক বাছাই করুন</label>
+                      <select id="ntTargetType" onchange="document.getElementById('ntEmailWrap').classList.toggle('hidden', this.value === 'all')">
+                        <option value="all">সকল খেলোয়াড় (Broadcast to All)</option>
+                        <option value="single">নির্দিষ্ট একজন খেলোয়াড় (ইমেইল দিয়ে)</option>
+                      </select>
+                    </div>
+                    <div id="ntEmailWrap" class="field hidden">
+                      <label for="ntUserEmail">খেলোয়াড়ের ইমেইল</label>
+                      <input type="email" id="ntUserEmail" placeholder="player@gmail.com" />
+                    </div>
+                  </div>
+                  <div class="field">
+                    <label for="ntTitle">নোটিফিকেশন শিরোনাম *</label>
+                    <input type="text" id="ntTitle" required maxlength="90" placeholder="যেমন: জরুরি ঘোষণা: আজ রাত ১০টায় নতুন টুর্নামেন্ট!" />
+                  </div>
+                  <div class="field">
+                    <label for="ntBody">বিস্তারিত বার্তা *</label>
+                    <textarea id="ntBody" required maxlength="500" placeholder="খেলোয়াড়দের জন্য আপনার বার্তাটি লিখুন..."></textarea>
+                  </div>
+                  <button type="submit" id="sendNotifyBtn" class="btn btn-primary">নোটিফিকেশন পাঠান</button>
+                </form>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-head">
+                <div class="panel-title">সাম্প্রতিক পাঠানো নোটিফিকেশন</div>
+                <button class="btn btn-secondary btn-sm" onclick="loadSentNotifications()">রিফ্রেশ</button>
+              </div>
+              <div id="sentNotificationsList"></div>
+            </div>
           </div>
 
           <div id="subFlagsPanel" class="hidden"><div id="flagsList" class="panel"></div></div>
@@ -1106,7 +1286,7 @@
       <form id="createCampaignForm">
         <div class="field">
           <label for="cName">ক্যাম্পেইনের নাম</label>
-          <input type="text" id="cName" required placeholder="যেমন: Championship #2" />
+          <input type="text" id="cName" required placeholder="যেমন: Winter Championship #2" />
         </div>
         <div class="form-grid-2">
           <div class="field"><label for="cStart">শুরুর সময়</label><input type="datetime-local" id="cStart" required /></div>
@@ -1139,7 +1319,7 @@
       </div>
 
       <div style="margin-bottom:14px;">
-        <div class="row-sub" style="margin-bottom:5px;">লাইভ ব্যানার প্রিভিউ</div>
+        <div class="row-sub" style="margin-bottom:5px;">লাইভ ব্যানার প্রিভিউ (অ্যাপে একদম স্পষ্ট দেখাবে)</div>
         <div id="bannerLiveCard" class="banner-preview-card" style="background:#7C3AED;"></div>
       </div>
 
@@ -1147,17 +1327,23 @@
         <input type="hidden" id="bId" />
         <div class="form-grid-2">
           <div class="field">
+            <label for="bSponsorName">স্পনসর / কোম্পানির নাম *</label>
+            <input type="text" id="bSponsorName" required maxlength="80" placeholder="যেমন: Daraz Bangladesh" />
+          </div>
+          <div class="field">
             <label for="bTitle">ব্যানারের শিরোনাম *</label>
             <input type="text" id="bTitle" required maxlength="80" placeholder="যেমন: Daraz Flash Sale" oninput="renderBannerCardPreview()" />
+          </div>
+        </div>
+        <div class="form-grid-2">
+          <div class="field">
+            <label for="bSubtitle">সাবটাইটেল</label>
+            <input type="text" id="bSubtitle" maxlength="120" placeholder="যেমন: ৫০% পর্যন্ত ছাড়" oninput="renderBannerCardPreview()" />
           </div>
           <div class="field">
             <label for="bBadge">ছোট ব্যাজ লেখা</label>
             <input type="text" id="bBadge" maxlength="20" value="Ad" oninput="renderBannerCardPreview()" />
           </div>
-        </div>
-        <div class="field">
-          <label for="bSubtitle">সাবটাইটেল (ছবি না দিলে দেখাবে)</label>
-          <input type="text" id="bSubtitle" maxlength="120" placeholder="যেমন: ৫০% পর্যন্ত ছাড় পেতে এখনই ক্লিক করুন" oninput="renderBannerCardPreview()" />
         </div>
         <div class="field">
           <label for="bTargetUrl">ক্লিক লিংক (অবশ্যই https:// দিয়ে শুরু) *</label>
@@ -1200,6 +1386,21 @@
     </div>
   </div>
 
+  <!-- ==================== SPONSOR PRESENTATION REPORT MODAL ==================== -->
+  <div id="sponsorReportOverlay" class="overlay hidden" role="dialog" aria-modal="true">
+    <div id="sponsorReportSheet" class="sheet" style="max-width:580px;">
+      <div class="sheet-head no-print">
+        <h2 class="sheet-title">স্পনসর প্রেজেন্টেশন রিপোর্ট</h2>
+        <button class="icon-btn" onclick="closeSponsorReport()" aria-label="বন্ধ করুন">✕</button>
+      </div>
+      <div id="sponsorReportContent"></div>
+      <div class="sheet-actions no-print">
+        <button type="button" class="btn btn-secondary" onclick="closeSponsorReport()">বন্ধ করুন</button>
+        <button type="button" class="btn btn-primary" onclick="window.print()">প্রিন্ট / PDF সেভ করুন</button>
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== CONFIRM / INPUT MODAL ==================== -->
   <div id="actionModal" class="overlay hidden" role="dialog" aria-modal="true">
     <div class="sheet" style="max-width:440px;">
@@ -1231,43 +1432,71 @@
     let modalHandler = null;
     let cachedBanners = [];
     let currentTheme = null;
-    let selectedPreset = "classic_championship";
+    let selectedPreset = "winter_frost";
 
     const THEME_PRESETS = {
-      classic_championship: {
-        brightness: "light", primary_color: "#132645", accent_color: "#C64319",
-        play_card_border_color: "#6D5CE7", surface_color: "#F2F5FA", card_radius: 20,
-        game_sky_top: "#75CCF8", game_sky_bottom: "#FCE4C4", bird_color: "#F7B731",
-        pipe_color: "#4AC948", pipe_cap_color: "#2A9D38", ground_color: "#132645"
+      summer_sun: {
+        brightness: "light", primary_color: "#EA580C", button_text_color: "#FFFFFF",
+        accent_color: "#F59E0B", play_card_border_color: "#FB923C", surface_color: "#FFFBEB",
+        card_bg_color: "#FFFFFF", card_radius: 20,
+        game_sky_top: "#38BDF8", game_sky_bottom: "#FEF08A", bird_color: "#F97316",
+        pipe_color: "#22C55E", pipe_cap_color: "#15803D", ground_color: "#B45309",
+        podium_1_color: "#F59E0B", podium_2_color: "#3B82F6", podium_3_color: "#D97706"
       },
-      emerald_tournament: {
-        brightness: "light", primary_color: "#0B5D4B", accent_color: "#D97706",
-        play_card_border_color: "#0B5D4B", surface_color: "#F4F6F3", card_radius: 16,
-        game_sky_top: "#0F4C5C", game_sky_bottom: "#65B8A6", bird_color: "#F5B700",
-        pipe_color: "#0B5D4B", pipe_cap_color: "#073F33", ground_color: "#1E293B"
+      rainy_monsoon: {
+        brightness: "light", primary_color: "#0F766E", button_text_color: "#FFFFFF",
+        accent_color: "#0284C7", play_card_border_color: "#0D9488", surface_color: "#F0FDF4",
+        card_bg_color: "#FFFFFF", card_radius: 20,
+        game_sky_top: "#475569", game_sky_bottom: "#BAE6FD", bird_color: "#FACC15",
+        pipe_color: "#10B981", pipe_cap_color: "#047857", ground_color: "#1E3A2F",
+        podium_1_color: "#EAB308", podium_2_color: "#0EA5E9", podium_3_color: "#B45309"
+      },
+      winter_frost: {
+        brightness: "light", primary_color: "#132645", button_text_color: "#FFFFFF",
+        accent_color: "#0284C7", play_card_border_color: "#38BDF8", surface_color: "#F0F9FF",
+        card_bg_color: "#FFFFFF", card_radius: 20,
+        game_sky_top: "#7DD3FC", game_sky_bottom: "#E0F2FE", bird_color: "#F7B731",
+        pipe_color: "#0EA5E9", pipe_cap_color: "#0369A1", ground_color: "#1E3A8A",
+        podium_1_color: "#FFB703", podium_2_color: "#3B82F6", podium_3_color: "#D97706"
       },
       esports_night: {
-        brightness: "dark", primary_color: "#14B8A6", accent_color: "#F59E0B",
-        play_card_border_color: "#38BDF8", surface_color: "#0B1220", card_radius: 14,
+        brightness: "dark", primary_color: "#14B8A6", button_text_color: "#0F172A",
+        accent_color: "#F59E0B", play_card_border_color: "#38BDF8", surface_color: "#0B1220",
+        card_bg_color: "#1E293B", card_radius: 16,
         game_sky_top: "#0B1220", game_sky_bottom: "#1E293B", bird_color: "#F59E0B",
-        pipe_color: "#14B8A6", pipe_cap_color: "#0F766E", ground_color: "#020617"
-      },
-      arcade_day: {
-        brightness: "light", primary_color: "#0F766E", accent_color: "#EA580C",
-        play_card_border_color: "#0F766E", surface_color: "#FFFDF7", card_radius: 22,
-        game_sky_top: "#38BDF8", game_sky_bottom: "#FEF3C7", bird_color: "#FB923C",
-        pipe_color: "#16A34A", pipe_cap_color: "#15803D", ground_color: "#422006"
+        pipe_color: "#14B8A6", pipe_cap_color: "#0F766E", ground_color: "#020617",
+        podium_1_color: "#F59E0B", podium_2_color: "#60A5FA", podium_3_color: "#EA580C"
       }
     };
 
-    const ASSET_SLOTS = [
-      { key: "bird_image_url", label: "পাখির ছবি (PNG স্বচ্ছ)", maxDim: 256, keepAlpha: true },
-      { key: "pipe_image_url", label: "পিলারের টেক্সচার ছবি", maxDim: 400, keepAlpha: true },
-      { key: "game_bg_url", label: "গেমের ব্যাকগ্রাউন্ড ছবি", maxDim: 900, keepAlpha: false },
-      { key: "ground_image_url", label: "মাটির (Ground) ছবি", maxDim: 600, keepAlpha: false },
-      { key: "dashboard_hero_bg_url", label: "ড্যাশবোর্ড হিরো ব্যাকগ্রাউন্ড", maxDim: 900, keepAlpha: false },
-      { key: "app_logo_url", label: "অ্যাপ লোগো (PNG)", maxDim: 256, keepAlpha: true }
+    const GAME_ASSET_SLOTS = [
+      { key: "bird_image_url", label: "পাখির ছবি (PNG স্বচ্ছ)", maxDim: 256, keepAlpha: true, allowGif: false },
+      { key: "rocket_image_url", label: "রকেটের ছবি (PNG স্বচ্ছ)", maxDim: 256, keepAlpha: true, allowGif: false },
+      { key: "pipe_image_url", label: "পিলারের ছবি (PNG/WEBP)", maxDim: 400, keepAlpha: true, allowGif: false },
+      { key: "game_bg_url", label: "গেমের ব্যাকগ্রাউন্ড (ছবি বা GIF)", maxDim: 900, keepAlpha: false, allowGif: true },
+      { key: "ground_image_url", label: "মাটির (Ground) ছবি", maxDim: 600, keepAlpha: false, allowGif: false },
+      { key: "dashboard_hero_bg_url", label: "ড্যাশবোর্ড ওপরের ব্যাকগ্রাউন্ড", maxDim: 900, keepAlpha: false, allowGif: false },
+      { key: "app_logo_url", label: "অ্যাপ লোগো (PNG)", maxDim: 256, keepAlpha: true, allowGif: false }
     ];
+
+    const LEADERBOARD_ASSET_SLOTS = [
+      { key: "crown_1_url", label: "১ম স্থানের মুকুট (Crown #1)", maxDim: 256, keepAlpha: true, allowGif: false },
+      { key: "crown_2_url", label: "২য় স্থানের মুকুট (Crown #2)", maxDim: 256, keepAlpha: true, allowGif: false },
+      { key: "crown_3_url", label: "৩য় স্থানের মুকুট (Crown #3)", maxDim: 256, keepAlpha: true, allowGif: false },
+      { key: "podium_1_image_url", label: "১ম স্তম্ভের ছবি (ঐচ্ছিক)", maxDim: 400, keepAlpha: true, allowGif: false },
+      { key: "podium_2_image_url", label: "২য় স্তম্ভের ছবি (ঐচ্ছিক)", maxDim: 400, keepAlpha: true, allowGif: false },
+      { key: "podium_3_image_url", label: "৩য় স্তম্ভের ছবি (ঐচ্ছিক)", maxDim: 400, keepAlpha: true, allowGif: false }
+    ];
+
+    const AVATAR_ASSET_SLOTS = [
+      { key: "avatar_1_url", label: "ডিফল্ট অ্যাভাটার ১", maxDim: 256, keepAlpha: true, allowGif: false },
+      { key: "avatar_2_url", label: "ডিফল্ট অ্যাভাটার ২", maxDim: 256, keepAlpha: true, allowGif: false },
+      { key: "avatar_3_url", label: "ডিফল্ট অ্যাভাটার ৩", maxDim: 256, keepAlpha: true, allowGif: false },
+      { key: "avatar_4_url", label: "ডিফল্ট অ্যাভাটার ৪", maxDim: 256, keepAlpha: true, allowGif: false },
+      { key: "avatar_5_url", label: "ডিফল্ট অ্যাভাটার ৫", maxDim: 256, keepAlpha: true, allowGif: false }
+    ];
+
+    const ALL_ASSET_SLOTS = [...GAME_ASSET_SLOTS, ...LEADERBOARD_ASSET_SLOTS, ...AVATAR_ASSET_SLOTS];
     let themeAssetUrls = {};
 
     function esc(v) {
@@ -1309,12 +1538,23 @@
       toastTimer = setTimeout(() => el.classList.add("hidden"), 3600);
     }
 
-    /* ================= CLIENT-SIDE IMAGE COMPRESSION ================= */
-    function compressImageFile(file, maxDim = 900, keepAlpha = false) {
+    /* ================= CLIENT-SIDE IMAGE / GIF HANDLER ================= */
+    function prepareAssetFile(file, maxDim = 900, keepAlpha = false) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
-        reader.onerror = () => reject(new Error("ছবি পড়া যায়নি"));
+        reader.onerror = () => reject(new Error("ফাইল পড়া যায়নি"));
         reader.onload = () => {
+          // Animated GIF: keep raw GIF bytes so animation is preserved!
+          if (file.type === "image/gif") {
+            const match = reader.result.match(/^data:(image\/gif);base64,(.+)$/);
+            if (!match) return reject(new Error("সঠিক GIF ফাইল নয়"));
+            const approxBytes = Math.floor(match[2].length * 0.75);
+            if (approxBytes > 1500000) {
+              return reject(new Error("GIF ফাইলটি ১.৫ MB-এর চেয়ে ছোট দিন"));
+            }
+            return resolve({ mime: "image/gif", base64: match[2], approxBytes, isGif: true });
+          }
+
           const img = new Image();
           img.onerror = () => reject(new Error("সঠিক ছবি ফাইল নয়"));
           img.onload = () => {
@@ -1336,11 +1576,11 @@
               let dataUrl = canvas.toDataURL(preferredMime, quality);
               const match = dataUrl.match(/^data:(image\/[a-z]+);base64,(.+)$/);
               if (!match) throw new Error("ছবি কনভার্ট করা যায়নি");
-              return { mime: match[1], base64: match[2], approxBytes: Math.floor(match[2].length * 0.75) };
+              return { mime: match[1], base64: match[2], approxBytes: Math.floor(match[2].length * 0.75), isGif: false };
             };
 
-            let out = tryEncode(w, h, 0.84);
-            let q = 0.72;
+            let out = tryEncode(w, h, 0.86);
+            let q = 0.74;
             let scaleStep = 0.8;
             while (out.approxBytes > 460000 && w > 120) {
               if (q >= 0.48) {
@@ -1361,6 +1601,23 @@
         };
         reader.readAsDataURL(file);
       });
+    }
+
+    async function uploadFileToBackend(folder, prepared) {
+      if (prepared.isGif && prepared.approxBytes > 480000) {
+        const bytes = Uint8Array.from(atob(prepared.base64), c => c.charCodeAt(0));
+        const path = `${folder}/${Date.now()}_${Math.random().toString(36).slice(2)}.gif`;
+        const { error } = await sb.storage.from("assets").upload(path, bytes, { contentType: "image/gif", upsert: true });
+        if (error) throw new Error("GIF আপলোড ব্যর্থ: " + error.message);
+        const { data } = sb.storage.from("assets").getPublicUrl(path);
+        return data.publicUrl;
+      }
+      const res = await api("upload_asset", {
+        folder,
+        mime_type: prepared.mime,
+        data_base64: prepared.base64,
+      });
+      return res.public_url;
     }
 
     /* ================= MODAL ENGINE ================= */
@@ -1491,28 +1748,31 @@
       if (name === "dashboard") loadDashboard();
       if (name === "campaigns") loadCampaigns();
       if (name === "claims") loadClaims();
-      if (name === "studio") { loadBanners(); loadTheme(); }
+      if (name === "studio") { loadAdConfiguration(); loadBanners(); loadTheme(); }
       if (name === "more") loadUsers();
     }
 
     function switchStudioSub(sub) {
       document.getElementById("segBannersBtn").classList.toggle("active", sub === "banners");
       document.getElementById("segThemeBtn").classList.toggle("active", sub === "theme");
+      document.getElementById("segAssetsBtn").classList.toggle("active", sub === "assets");
       document.getElementById("subBannersPanel").classList.toggle("hidden", sub !== "banners");
       document.getElementById("subThemePanel").classList.toggle("hidden", sub !== "theme");
-      if (sub === "banners") loadBanners();
-      if (sub === "theme") loadTheme();
+      document.getElementById("subAssetsPanel").classList.toggle("hidden", sub !== "assets");
+      if (sub === "banners") { loadAdConfiguration(); loadBanners(); }
+      if (sub === "theme" || sub === "assets") loadTheme();
     }
 
     function openMoreSub(sub) { switchTab("more"); switchMoreSub(sub); }
     function switchMoreSub(sub) {
-      ["users", "flags", "tickets", "settings", "logs"].forEach(k => {
+      ["users", "notify", "tickets", "flags", "settings", "logs"].forEach(k => {
         const btn = document.getElementById("seg" + k.charAt(0).toUpperCase() + k.slice(1) + "Btn");
         const pnl = document.getElementById("sub" + k.charAt(0).toUpperCase() + k.slice(1) + "Panel");
         if (btn) btn.classList.toggle("active", k === sub);
         if (pnl) pnl.classList.toggle("hidden", k !== sub);
       });
       if (sub === "users") loadUsers();
+      if (sub === "notify") loadSentNotifications();
       if (sub === "flags") loadFraudFlags();
       if (sub === "tickets") loadTickets();
       if (sub === "settings") loadSettings();
@@ -1586,41 +1846,99 @@
       } catch (e) { showToast(e.message, "err"); }
     }
 
-    /* ================= SPONSOR BANNERS ================= */
+    /* ================= AD SETTINGS & SPONSOR BANNERS ================= */
+    async function loadAdConfiguration() {
+      try {
+        const { data } = await sb.from("settings").select("key, value").in("key", [
+          "banner_ad_mode", "admob_banner_id", "admob_profile_banner_enabled", "admob_profile_banner_id", "plays_per_ad"
+        ]);
+        const map = {};
+        (data || []).forEach(r => map[r.key] = r.value);
+        document.getElementById("adBannerMode").value = map.banner_ad_mode || "sponsor";
+        document.getElementById("adPlaysPerAd").value = map.plays_per_ad || "1";
+        document.getElementById("adProfileEnabled").value = map.admob_profile_banner_enabled || "true";
+        document.getElementById("adDashUnitId").value = map.admob_banner_id || "";
+        document.getElementById("adProfileUnitId").value = map.admob_profile_banner_id || "";
+      } catch (_) {}
+    }
+
+    async function saveAdConfiguration() {
+      const btn = document.getElementById("saveAdConfigBtn");
+      btn.disabled = true; btn.textContent = "সেভ হচ্ছে...";
+      try {
+        const pairs = [
+          ["banner_ad_mode", document.getElementById("adBannerMode").value],
+          ["plays_per_ad", String(Math.max(1, Number(document.getElementById("adPlaysPerAd").value || 1)))],
+          ["admob_profile_banner_enabled", document.getElementById("adProfileEnabled").value],
+          ["admob_banner_id", document.getElementById("adDashUnitId").value.trim()],
+          ["admob_profile_banner_id", document.getElementById("adProfileUnitId").value.trim()],
+        ];
+        for (const [key, value] of pairs) {
+          await sb.from("settings").upsert({ key, value }, { onConflict: "key" });
+        }
+        showToast("বিজ্ঞাপন ও প্লে পয়েন্ট সেটিংস সেভ হয়েছে!");
+      } catch (err) {
+        showToast(err.message, "err");
+      } finally {
+        btn.disabled = false; btn.textContent = "বিজ্ঞাপন সেটিংস সেভ করুন";
+      }
+    }
+
     async function loadBanners() {
       const box = document.getElementById("bannersList");
       box.innerHTML = skeletonRows(2);
       try {
-        const { banners } = await api("list_banners");
-        cachedBanners = banners;
+        const { data: banners, error } = await sb.from("sponsor_banners").select("*").order("sort_order", { ascending: true });
+        if (error) throw error;
+        cachedBanners = banners || [];
         const isSuper = currentAdmin?.role === "super";
-        if (banners.length === 0) {
-          box.innerHTML = `<div class="empty-state"><strong>কোনো স্পনসর ব্যানার নেই</strong>“+ নতুন ব্যানার” বাটনে চেপে কোম্পানির ছবি ও লিংক যোগ করুন।</div>`;
+        if (cachedBanners.length === 0) {
+          box.innerHTML = `<div class="empty-state"><strong>কোনো স্পনসর ব্যানার নেই</strong>“+ নতুন স্পনসর ব্যানার” বাটনে চেপে কোম্পানির ছবি ও লিংক যোগ করুন।</div>`;
           renderThemePreview();
           return;
         }
-        box.innerHTML = banners.map(b => {
+        box.innerHTML = cachedBanners.map(b => {
+          const views = Number(b.view_count || 0);
+          const clicks = Number(b.click_count || 0);
+          const ctr = views > 0 ? ((clicks / views) * 100).toFixed(2) : "0.00";
           const bgStyle = b.image_url
-            ? `background-image: linear-gradient(90deg, rgba(17,24,28,0.55), rgba(17,24,28,0.15)), url('${esc(b.image_url)}');`
+            ? `background-image: url('${esc(b.image_url)}');`
             : `background: ${esc(b.bg_color || "#7C3AED")};`;
           return `
             <div class="list-row">
               <div class="banner-preview-card" style="${bgStyle}">
-                <div>
+                <div style="${b.image_url ? 'background:rgba(17,24,28,0.48); padding:6px 10px; border-radius:8px;' : ''}">
                   <span class="banner-badge">${esc(b.badge_text || "Ad")}</span>
                   <div style="font-size:16px; font-weight:700; line-height:1.2;">${esc(b.title)}</div>
-                  ${b.subtitle ? `<div style="font-size:12px; opacity:0.9;">${esc(b.subtitle)}</div>` : ""}
+                  ${b.subtitle ? `<div style="font-size:12px; opacity:0.95;">${esc(b.subtitle)}</div>` : ""}
                 </div>
                 <span class="tag ${b.is_active ? "tag-green" : "tag-neutral"}">${b.is_active ? "চালু" : "বন্ধ"}</span>
               </div>
+
+              <div class="ad-metrics-bar">
+                <div class="ad-metric-item">
+                  <div class="ad-metric-val num">${views.toLocaleString("en-US")}</div>
+                  <div class="ad-metric-lbl">মোট ভিউ (Impressions)</div>
+                </div>
+                <div class="ad-metric-item">
+                  <div class="ad-metric-val num">${clicks.toLocaleString("en-US")}</div>
+                  <div class="ad-metric-lbl">মোট ক্লিক (Clicks)</div>
+                </div>
+                <div class="ad-metric-item">
+                  <div class="ad-metric-val num">${ctr}%</div>
+                  <div class="ad-metric-lbl">এনগেজমেন্ট (CTR)</div>
+                </div>
+              </div>
+
               <div class="row-top" style="margin-top:10px; margin-bottom:0;">
-                <div class="row-sub mono" style="word-break:break-all;">লিংক: ${esc(b.target_url)} • ক্রম: #${b.sort_order}</div>
-                ${isSuper ? `
-                  <div style="display:flex; gap:6px; flex-shrink:0;">
+                <div class="row-sub">স্পনসর: <strong>${esc(b.sponsor_name || b.title)}</strong> • <span class="mono">${esc(b.target_url)}</span></div>
+                <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                  <button class="btn btn-cobalt btn-sm" onclick="openSponsorReport('${esc(b.id)}')">প্রেজেন্টেশন রিপোর্ট</button>
+                  ${isSuper ? `
                     <button class="btn btn-secondary btn-sm" onclick="openBannerDrawer('${esc(b.id)}')">এডিট</button>
                     <button class="btn btn-danger-soft btn-sm" onclick="confirmDeleteBanner('${esc(b.id)}', '${esc(b.title)}')">মুছুন</button>
-                  </div>
-                ` : ""}
+                  ` : ""}
+                </div>
               </div>
             </div>
           `;
@@ -1631,10 +1949,59 @@
       }
     }
 
+    function openSponsorReport(bannerId) {
+      const b = cachedBanners.find(x => x.id === bannerId);
+      if (!b) return;
+      const views = Number(b.view_count || 0);
+      const clicks = Number(b.click_count || 0);
+      const ctr = views > 0 ? ((clicks / views) * 100).toFixed(2) : "0.00";
+      const bgStyle = b.image_url
+        ? `background-image: url('${esc(b.image_url)}');`
+        : `background: ${esc(b.bg_color || "#7C3AED")};`;
+
+      document.getElementById("sponsorReportContent").innerHTML = `
+        <div class="report-box">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <div>
+              <div style="font-size:11px; text-transform:uppercase; letter-spacing:1px; color:#94a3b8;">TRY EARN • SPONSOR CAMPAIGN REPORT</div>
+              <div style="font-size:20px; font-weight:700; margin-top:2px;">${esc(b.sponsor_name || b.title)}</div>
+            </div>
+            <span class="tag tag-green">${b.is_active ? "LIVE CAMPAIGN" : "COMPLETED"}</span>
+          </div>
+
+          <div class="banner-preview-card" style="${bgStyle} height:112px; margin:12px 0;"></div>
+
+          <div class="report-kpis">
+            <div class="report-kpi">
+              <div class="report-kpi-val num">${views.toLocaleString("en-US")}</div>
+              <div class="report-kpi-lbl">Total Ad Views</div>
+            </div>
+            <div class="report-kpi">
+              <div class="report-kpi-val num" style="color:#34d399;">${clicks.toLocaleString("en-US")}</div>
+              <div class="report-kpi-lbl">Total Link Clicks</div>
+            </div>
+            <div class="report-kpi">
+              <div class="report-kpi-val num" style="color:#fbbf24;">${ctr}%</div>
+              <div class="report-kpi-lbl">Click-Through Rate</div>
+            </div>
+          </div>
+
+          <div style="margin-top:14px; padding-top:10px; border-top:1px solid rgba(255,255,255,0.12); font-size:12px; color:#cbd5e1; display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px;">
+            <span>শুরু: ${fmtDate(b.created_at)}</span>
+            <span>রিপোর্ট তারিখ: ${fmtDate(new Date().toISOString())}</span>
+          </div>
+        </div>
+        <div class="row-sub" style="text-align:center;">এই কার্ডের স্ক্রিনশট নিয়ে বা “প্রিন্ট / PDF সেভ করুন” বাটনে চেপে স্পনসরকে পাঠাতে পারবেন।</div>
+      `;
+      document.getElementById("sponsorReportOverlay").classList.remove("hidden");
+    }
+    function closeSponsorReport() { document.getElementById("sponsorReportOverlay").classList.add("hidden"); }
+
     function openBannerDrawer(bannerId = "") {
       const existing = bannerId ? cachedBanners.find(x => x.id === bannerId) : null;
       document.getElementById("bDrawerTitle").textContent = existing ? "ব্যানার এডিট করুন" : "নতুন স্পনসর ব্যানার";
       document.getElementById("bId").value = existing ? existing.id : "";
+      document.getElementById("bSponsorName").value = existing?.sponsor_name || existing?.title || "";
       document.getElementById("bTitle").value = existing ? existing.title : "";
       document.getElementById("bSubtitle").value = existing?.subtitle || "";
       document.getElementById("bBadge").value = existing?.badge_text || "Ad";
@@ -1658,17 +2025,18 @@
       const imgUrl = document.getElementById("bImageUrl").value.trim();
 
       if (imgUrl && imgUrl.startsWith("https://")) {
-        card.style.background = `linear-gradient(90deg, rgba(17,24,28,0.52), rgba(17,24,28,0.12)), url('${imgUrl}') center/cover no-repeat`;
+        card.style.background = `url('${imgUrl}') center/cover no-repeat`;
+        card.innerHTML = `<span class="banner-badge">${esc(badge)}</span>`;
       } else {
         card.style.background = bg;
+        card.innerHTML = `
+          <div>
+            <span class="banner-badge">${esc(badge)}</span>
+            <div style="font-size:16px; font-weight:700; line-height:1.2;">${esc(title)}</div>
+            <div style="font-size:12px; opacity:0.9;">${esc(sub)}</div>
+          </div>
+        `;
       }
-      card.innerHTML = `
-        <div>
-          <span class="banner-badge">${esc(badge)}</span>
-          <div style="font-size:16px; font-weight:700; line-height:1.2;">${esc(title)}</div>
-          <div style="font-size:12px; opacity:0.9;">${esc(sub)}</div>
-        </div>
-      `;
     }
 
     async function handleBannerFileUpload(input) {
@@ -1677,13 +2045,9 @@
       const btn = document.getElementById("bUploadBtn");
       btn.disabled = true; btn.textContent = "কম্প্রেস ও আপলোড হচ্ছে...";
       try {
-        const compressed = await compressImageFile(file, 960, false);
-        const res = await api("upload_asset", {
-          folder: "banners",
-          mime_type: compressed.mime,
-          data_base64: compressed.base64,
-        });
-        document.getElementById("bImageUrl").value = res.public_url;
+        const prepared = await prepareAssetFile(file, 960, false);
+        const publicUrl = await uploadFileToBackend("banners", prepared);
+        document.getElementById("bImageUrl").value = publicUrl;
         renderBannerCardPreview();
         showToast("ব্যানারের ছবি আপলোড হয়েছে!");
       } catch (err) {
@@ -1699,8 +2063,10 @@
       const btn = document.getElementById("saveBannerBtn");
       btn.disabled = true; btn.textContent = "সংরক্ষণ হচ্ছে...";
       try {
-        await api("save_banner", {
-          id: document.getElementById("bId").value.trim() || undefined,
+        const id = document.getElementById("bId").value.trim() || undefined;
+        const sponsorName = document.getElementById("bSponsorName").value.trim();
+        const payload = {
+          id,
           title: document.getElementById("bTitle").value.trim(),
           subtitle: document.getElementById("bSubtitle").value.trim(),
           badge_text: document.getElementById("bBadge").value.trim() || "Ad",
@@ -1709,7 +2075,12 @@
           target_url: document.getElementById("bTargetUrl").value.trim(),
           sort_order: Number(document.getElementById("bSortOrder").value || 0),
           is_active: document.getElementById("bIsActive").checked,
-        });
+        };
+        const res = await api("save_banner", payload);
+        const savedId = res.banner?.id || id;
+        if (savedId) {
+          await sb.from("sponsor_banners").update({ sponsor_name: sponsorName }).eq("id", savedId);
+        }
         closeBannerDrawer();
         showToast("স্পনসর ব্যানার সংরক্ষিত হয়েছে।");
         loadBanners(); loadDashboard();
@@ -1734,49 +2105,51 @@
       });
     }
 
-    /* ================= APP & GAME THEME STUDIO ================= */
+    /* ================= SEASONAL THEME & ASSETS STUDIO ================= */
     function buildAssetSlotUI() {
-      const grid = document.getElementById("assetSlotsGrid");
       const isSuper = currentAdmin?.role === "super";
-      grid.innerHTML = ASSET_SLOTS.map(slot => `
-        <div class="asset-slot">
-          <div style="font-size:12.5px; font-weight:700;">${esc(slot.label)}</div>
-          <div id="thumb-${slot.key}" class="asset-thumb">ডিফল্ট ভেক্টর</div>
-          <input type="file" id="file-${slot.key}" accept="image/png,image/jpeg,image/webp" class="hidden" onchange="uploadThemeAsset('${slot.key}', this)" />
-          ${isSuper ? `
-            <div style="display:flex; gap:6px;">
-              <button type="button" id="btn-${slot.key}" class="btn btn-secondary btn-sm" style="flex:1;" onclick="document.getElementById('file-${slot.key}').click()">আপলোড</button>
-              <button type="button" class="btn btn-secondary btn-sm" onclick="clearThemeAsset('${slot.key}')">রিসেট</button>
-            </div>
-          ` : ""}
-        </div>
-      `).join("");
+      const renderGroup = (containerId, slots) => {
+        const el = document.getElementById(containerId);
+        if (!el) return;
+        el.innerHTML = slots.map(slot => `
+          <div class="asset-slot">
+            <div style="font-size:12.5px; font-weight:700;">${esc(slot.label)}</div>
+            <div id="thumb-${slot.key}" class="asset-thumb">ডিফল্ট</div>
+            <input type="file" id="file-${slot.key}" accept="${slot.allowGif ? 'image/png,image/jpeg,image/webp,image/gif' : 'image/png,image/jpeg,image/webp'}" class="hidden" onchange="uploadThemeAsset('${slot.key}', this)" />
+            ${isSuper ? `
+              <div style="display:flex; gap:6px;">
+                <button type="button" id="btn-${slot.key}" class="btn btn-secondary btn-sm" style="flex:1;" onclick="document.getElementById('file-${slot.key}').click()">আপলোড</button>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="clearThemeAsset('${slot.key}')">রিসেট</button>
+              </div>
+            ` : ""}
+          </div>
+        `).join("");
+      };
+      renderGroup("gameAssetSlotsGrid", GAME_ASSET_SLOTS);
+      renderGroup("leaderboardAssetSlotsGrid", LEADERBOARD_ASSET_SLOTS);
+      renderGroup("avatarAssetSlotsGrid", AVATAR_ASSET_SLOTS);
     }
 
     function updateAssetThumb(key) {
       const url = themeAssetUrls[key];
       const box = document.getElementById("thumb-" + key);
       if (!box) return;
-      box.innerHTML = url ? `<img src="${esc(url)}" alt="${esc(key)}" />` : "ডিফল্ট ভেক্টর";
+      box.innerHTML = url ? `<img src="${esc(url)}" alt="${esc(key)}" />` : "ডিফল্ট";
     }
 
     async function uploadThemeAsset(key, input) {
       const file = input.files && input.files[0];
       if (!file) return;
-      const slot = ASSET_SLOTS.find(s => s.key === key);
+      const slot = ALL_ASSET_SLOTS.find(s => s.key === key);
       const btn = document.getElementById("btn-" + key);
       btn.disabled = true; btn.textContent = "আপলোড...";
       try {
-        const comp = await compressImageFile(file, slot.maxDim, slot.keepAlpha);
-        const res = await api("upload_asset", {
-          folder: "theme",
-          mime_type: comp.mime,
-          data_base64: comp.base64,
-        });
-        themeAssetUrls[key] = res.public_url;
+        const prepared = await prepareAssetFile(file, slot.maxDim, slot.keepAlpha);
+        const publicUrl = await uploadFileToBackend("theme", prepared);
+        themeAssetUrls[key] = publicUrl;
         updateAssetThumb(key);
         renderThemePreview();
-        showToast("ছবি আপলোড হয়েছে — এখন নিচের সেভ বাটনে চাপুন।");
+        showToast("আপলোড হয়েছে — এখন “সব ছবি ও স্কিন সেভ করুন” বাটনে চাপুন।");
       } catch (err) {
         showToast(err.message, "err");
       } finally {
@@ -1804,9 +2177,8 @@
         renderThemePreview();
       }
     }
-
-    function setColorField(id, hex) {
-      const safe = /^#[0-9A-Fa-f]{6}$/.test(hex || "") ? hex.toUpperCase() : "#132645";
+    function setColorField(id, hex, fallback = "#132645") {
+      const safe = /^#[0-9A-Fa-f]{6}$/.test(hex || "") ? hex.toUpperCase() : fallback;
       document.getElementById(id).value = safe;
       document.getElementById(id + "Pick").value = safe;
     }
@@ -1820,24 +2192,30 @@
       document.getElementById("thCardRadius").value = p.card_radius;
       document.getElementById("thRadiusVal").textContent = p.card_radius;
       setColorField("thPrimary", p.primary_color);
+      setColorField("thBtnText", p.button_text_color, "#FFFFFF");
       setColorField("thAccent", p.accent_color);
       setColorField("thPlayBorder", p.play_card_border_color);
       setColorField("thSurface", p.surface_color);
+      setColorField("thCardBg", p.card_bg_color, "#FFFFFF");
       setColorField("thSkyTop", p.game_sky_top);
       setColorField("thSkyBot", p.game_sky_bottom);
       setColorField("thBirdColor", p.bird_color);
       setColorField("thPipeColor", p.pipe_color);
       setColorField("thPipeCap", p.pipe_cap_color);
       setColorField("thGroundColor", p.ground_color);
+      setColorField("thPod1", p.podium_1_color, "#FFB703");
+      setColorField("thPod2", p.podium_2_color, "#3B82F6");
+      setColorField("thPod3", p.podium_3_color, "#D97706");
       renderThemePreview();
     }
 
     async function loadTheme() {
       try {
-        const { theme } = await api("get_theme");
+        const { data: theme, error } = await sb.from("app_theme").select("*").limit(1).single();
+        if (error) throw error;
         currentTheme = theme;
-        selectedPreset = theme.dashboard_preset || "classic_championship";
-        document.getElementById("themeVersionBadge").textContent = `থিম v${theme.theme_version}`;
+        selectedPreset = theme.dashboard_preset || "winter_frost";
+        document.getElementById("themeVersionBadge").textContent = `থিম v${theme.theme_version || 1}`;
         document.querySelectorAll(".preset-card").forEach(c => c.classList.toggle("active", c.dataset.preset === selectedPreset));
 
         document.getElementById("thAppName").value = theme.app_name || "Try Earn";
@@ -1848,18 +2226,23 @@
         document.getElementById("thCardRadius").value = theme.card_radius ?? 20;
         document.getElementById("thRadiusVal").textContent = theme.card_radius ?? 20;
 
-        setColorField("thPrimary", theme.primary_color);
-        setColorField("thAccent", theme.accent_color);
-        setColorField("thPlayBorder", theme.play_card_border_color);
-        setColorField("thSurface", theme.surface_color);
-        setColorField("thSkyTop", theme.game_sky_top);
-        setColorField("thSkyBot", theme.game_sky_bottom);
-        setColorField("thBirdColor", theme.bird_color);
-        setColorField("thPipeColor", theme.pipe_color);
-        setColorField("thPipeCap", theme.pipe_cap_color);
-        setColorField("thGroundColor", theme.ground_color);
+        setColorField("thPrimary", theme.primary_color, "#132645");
+        setColorField("thBtnText", theme.button_text_color, "#FFFFFF");
+        setColorField("thAccent", theme.accent_color, "#C64319");
+        setColorField("thPlayBorder", theme.play_card_border_color, "#6D5CE7");
+        setColorField("thSurface", theme.surface_color, "#F2F5FA");
+        setColorField("thCardBg", theme.card_bg_color, "#FFFFFF");
+        setColorField("thSkyTop", theme.game_sky_top, "#75CCF8");
+        setColorField("thSkyBot", theme.game_sky_bottom, "#FCE4C4");
+        setColorField("thBirdColor", theme.bird_color, "#F7B731");
+        setColorField("thPipeColor", theme.pipe_color, "#4AC948");
+        setColorField("thPipeCap", theme.pipe_cap_color, "#2A9D38");
+        setColorField("thGroundColor", theme.ground_color, "#132645");
+        setColorField("thPod1", theme.podium_1_color, "#FFB703");
+        setColorField("thPod2", theme.podium_2_color, "#3B82F6");
+        setColorField("thPod3", theme.podium_3_color, "#D97706");
 
-        ASSET_SLOTS.forEach(s => {
+        ALL_ASSET_SLOTS.forEach(s => {
           themeAssetUrls[s.key] = theme[s.key] || null;
           updateAssetThumb(s.key);
         });
@@ -1875,9 +2258,11 @@
       const rad = Number(document.getElementById("thCardRadius").value || 20);
 
       const primary = document.getElementById("thPrimary").value || "#132645";
+      const btnText = document.getElementById("thBtnText").value || "#FFFFFF";
       const accent = document.getElementById("thAccent").value || "#C64319";
       const playBorder = document.getElementById("thPlayBorder").value || "#6D5CE7";
       const surface = document.getElementById("thSurface").value || "#F2F5FA";
+      const cardBg = document.getElementById("thCardBg").value || (dark ? "#1E293B" : "#FFFFFF");
       const skyTop = document.getElementById("thSkyTop").value || "#75CCF8";
       const skyBot = document.getElementById("thSkyBot").value || "#FCE4C4";
       const birdColor = document.getElementById("thBirdColor").value || "#F7B731";
@@ -1889,7 +2274,6 @@
       phone.style.background = surface;
       phone.style.color = dark ? "#F8FAFC" : "#111827";
 
-      const cardBg = dark ? "#1E293B" : "#FFFFFF";
       const hero = document.getElementById("pvHero");
       hero.style.background = themeAssetUrls.dashboard_hero_bg_url
         ? `url('${themeAssetUrls.dashboard_hero_bg_url}') center/cover no-repeat`
@@ -1901,12 +2285,15 @@
         ? `<img src="${esc(themeAssetUrls.app_logo_url)}" style="height:22px; vertical-align:middle; margin-right:6px; border-radius:4px;" />${esc(appName)}`
         : esc(appName);
 
-      // Bird & pipes in Hero
       const birdHtml = themeAssetUrls.bird_image_url
         ? `<img src="${esc(themeAssetUrls.bird_image_url)}" style="width:100%; height:100%; object-fit:contain;" />`
-        : `<div style="width:100%; height:100%; border-radius:50%; background:${birdColor}; border:2px solid #92400E; position:relative;"><span style="position:absolute; right:7px; top:7px; width:8px; height:8px; background:#fff; border-radius:50%; border:2px solid #111;"></span></div>`;
+        : `<div style="width:100%; height:100%; border-radius:50%; background:${birdColor}; border:2px solid #92400E;"></div>`;
       document.getElementById("pvBirdWrap").innerHTML = birdHtml;
       document.getElementById("gsBirdWrap").innerHTML = birdHtml;
+
+      document.getElementById("gsRocketWrap").innerHTML = themeAssetUrls.rocket_image_url
+        ? `<img src="${esc(themeAssetUrls.rocket_image_url)}" style="width:100%; height:100%; object-fit:contain;" />`
+        : `<div style="font-size:18px; text-align:center;">🚀</div>`;
 
       const pipeBg = themeAssetUrls.pipe_image_url
         ? `url('${themeAssetUrls.pipe_image_url}') center/cover`
@@ -1917,7 +2304,6 @@
       document.getElementById("gsCapT").style.background = pipeCap;
       document.getElementById("gsCapB").style.background = pipeCap;
 
-      // Cards & Countdown
       ["pvCampCard", "pvSt1", "pvSt2", "pvSt3", "pvPlayCard"].forEach(id => {
         const el = document.getElementById(id);
         el.style.background = cardBg;
@@ -1926,32 +2312,29 @@
       ["pvCd1", "pvCd2", "pvCd3"].forEach(id => document.getElementById(id).style.background = primary);
       document.getElementById("pvCd4").style.background = accent;
 
-      // Play Card
       document.getElementById("pvPlayCard").style.borderColor = playBorder;
       document.getElementById("pvPlaysPill").style.background = primary;
       document.getElementById("pvSubtitle").textContent = sub;
       const watchBtn = document.getElementById("pvWatchBtn");
       watchBtn.style.borderColor = dark ? "#CBD5E1" : primary;
       watchBtn.style.color = dark ? "#F8FAFC" : primary;
-      document.getElementById("pvStartBtn").style.background = primary;
+      const startBtn = document.getElementById("pvStartBtn");
+      startBtn.style.background = primary;
+      startBtn.style.color = btnText;
 
-      // Sponsor Banner Slot (above or below play card)
       const firstActive = cachedBanners.find(b => b.is_active) || {
         badge_text: "Ad", title: "Sample ad 1", subtitle: "Your banner shows here", bg_color: "#7C3AED", image_url: null
       };
       const adHtml = pos === "hidden" ? "" : `
         <div class="pv-ad-strip" style="${firstActive.image_url
-          ? `background-image:linear-gradient(90deg,rgba(17,24,28,0.55),rgba(17,24,28,0.15)),url('${esc(firstActive.image_url)}');`
+          ? `background-image:url('${esc(firstActive.image_url)}');`
           : `background:${esc(firstActive.bg_color || "#7C3AED")};`}">
-          <div style="font-size:8px; opacity:0.85; font-weight:700;">${esc(firstActive.badge_text || "Ad")}</div>
-          <div style="font-size:11px; font-weight:700; line-height:1.15;">${esc(firstActive.title)}</div>
-          <div style="font-size:9px; opacity:0.85;">${esc(firstActive.subtitle || "")}</div>
+          ${firstActive.image_url ? "" : `<div style="font-size:8px; opacity:0.85; font-weight:700;">${esc(firstActive.badge_text || "Ad")}</div><div style="font-size:11px; font-weight:700;">${esc(firstActive.title)}</div>`}
         </div>
       `;
       document.getElementById("pvSlotAbove").innerHTML = pos === "above_play" ? adHtml : "";
       document.getElementById("pvSlotBelow").innerHTML = pos === "below_play" ? adHtml : "";
 
-      // Mini Game Scene Preview
       const gs = document.getElementById("pvGameScene");
       gs.style.background = themeAssetUrls.game_bg_url
         ? `url('${themeAssetUrls.game_bg_url}') center/cover no-repeat`
@@ -1962,44 +2345,62 @@
         : groundColor;
     }
 
+    async function persistThemeAndAssets() {
+      const nextVersion = Number(currentTheme?.theme_version || 1) + 1;
+      const updatePayload = {
+        theme_version: nextVersion,
+        season_theme: selectedPreset,
+        dashboard_preset: selectedPreset,
+        app_name: document.getElementById("thAppName").value.trim(),
+        welcome_subtitle: document.getElementById("thSubtitle").value.trim(),
+        brightness: document.getElementById("thBrightness").value,
+        banner_position: document.getElementById("thBannerPos").value,
+        banner_auto_scroll_sec: Number(document.getElementById("thAutoScroll").value || 0),
+        card_radius: Number(document.getElementById("thCardRadius").value || 20),
+        primary_color: document.getElementById("thPrimary").value.trim(),
+        button_text_color: document.getElementById("thBtnText").value.trim(),
+        accent_color: document.getElementById("thAccent").value.trim(),
+        play_card_border_color: document.getElementById("thPlayBorder").value.trim(),
+        surface_color: document.getElementById("thSurface").value.trim(),
+        card_bg_color: document.getElementById("thCardBg").value.trim(),
+        game_sky_top: document.getElementById("thSkyTop").value.trim(),
+        game_sky_bottom: document.getElementById("thSkyBot").value.trim(),
+        bird_color: document.getElementById("thBirdColor").value.trim(),
+        pipe_color: document.getElementById("thPipeColor").value.trim(),
+        pipe_cap_color: document.getElementById("thPipeCap").value.trim(),
+        ground_color: document.getElementById("thGroundColor").value.trim(),
+        podium_1_color: document.getElementById("thPod1").value.trim(),
+        podium_2_color: document.getElementById("thPod2").value.trim(),
+        podium_3_color: document.getElementById("thPod3").value.trim(),
+      };
+      ALL_ASSET_SLOTS.forEach(s => {
+        updatePayload[s.key] = themeAssetUrls[s.key] || null;
+      });
+
+      const { data, error } = await sb.from("app_theme")
+        .update(updatePayload)
+        .eq("id", currentTheme.id)
+        .select()
+        .single();
+      if (error) throw error;
+      currentTheme = data;
+      document.getElementById("themeVersionBadge").textContent = `থিম v${data.theme_version}`;
+      showToast(`থিম ও সব গ্রাফিক্স (v${data.theme_version}) লাইভ সেভ হয়েছে!`);
+    }
+
     document.getElementById("themeForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const btn = document.getElementById("saveThemeBtn");
       btn.disabled = true; btn.textContent = "সেভ হচ্ছে...";
-      try {
-        const res = await api("update_theme", {
-          app_name: document.getElementById("thAppName").value.trim(),
-          welcome_subtitle: document.getElementById("thSubtitle").value.trim(),
-          dashboard_preset: selectedPreset,
-          brightness: document.getElementById("thBrightness").value,
-          banner_position: document.getElementById("thBannerPos").value,
-          banner_auto_scroll_sec: Number(document.getElementById("thAutoScroll").value || 0),
-          card_radius: Number(document.getElementById("thCardRadius").value || 20),
-          primary_color: document.getElementById("thPrimary").value.trim(),
-          accent_color: document.getElementById("thAccent").value.trim(),
-          play_card_border_color: document.getElementById("thPlayBorder").value.trim(),
-          surface_color: document.getElementById("thSurface").value.trim(),
-          game_sky_top: document.getElementById("thSkyTop").value.trim(),
-          game_sky_bottom: document.getElementById("thSkyBot").value.trim(),
-          bird_color: document.getElementById("thBirdColor").value.trim(),
-          pipe_color: document.getElementById("thPipeColor").value.trim(),
-          pipe_cap_color: document.getElementById("thPipeCap").value.trim(),
-          ground_color: document.getElementById("thGroundColor").value.trim(),
-          app_logo_url: themeAssetUrls.app_logo_url || null,
-          dashboard_hero_bg_url: themeAssetUrls.dashboard_hero_bg_url || null,
-          game_bg_url: themeAssetUrls.game_bg_url || null,
-          bird_image_url: themeAssetUrls.bird_image_url || null,
-          pipe_image_url: themeAssetUrls.pipe_image_url || null,
-          ground_image_url: themeAssetUrls.ground_image_url || null,
-        });
-        document.getElementById("themeVersionBadge").textContent = `থিম v${res.theme.theme_version}`;
-        showToast(`ডিজাইন ও স্কিন (v${res.theme.theme_version}) লাইভ সেভ হয়েছে!`);
-      } catch (err) {
-        showToast(err.message, "err");
-      } finally {
-        btn.disabled = false; btn.textContent = "ডিজাইন ও স্কিন লাইভ সেভ করুন";
-      }
+      try { await persistThemeAndAssets(); }
+      catch (err) { showToast(err.message, "err"); }
+      finally { btn.disabled = false; btn.textContent = "থিম ও রঙ লাইভ সেভ করুন"; }
     });
+
+    async function saveAllCustomAssets() {
+      try { await persistThemeAndAssets(); }
+      catch (err) { showToast(err.message, "err"); }
+    }
 
     /* ================= CAMPAIGNS ================= */
     function openCampaignDrawer() {
@@ -2165,7 +2566,7 @@
                 </div>
               ` : `<div class="row-sub" style="margin-top:8px;">খেলোয়াড় এখনো দাবি জমা দেয়নি।</div>`}
               ${py && py.transaction_ref ? `<div class="row-meta" style="margin-top:8px;">TrxID: <strong class="mono">${esc(py.transaction_ref)}</strong> • পরিশোধ: ${fmtDate(py.paid_at)}</div>` : ""}
-              ${it.claim_status === "claimed" && !isPaid ? `
+              ${(it.claim_status === "claimed" || it.claim_status === "paid") && !isPaid ? `
                 <div class="inline-action">
                   <input type="text" id="trx-${esc(it.winner_id)}" class="mono" placeholder="বিকাশ / নগদ TrxID লিখুন" />
                   <button class="btn btn-primary btn-sm" onclick="confirmMarkPaid('${esc(it.winner_id)}', '${esc(wType || "bkash")}', ${Number(it.prize_amount)})">পেমেন্ট নিশ্চিত</button>
@@ -2188,7 +2589,12 @@
         title: "পেমেন্ট নিশ্চিত করুন",
         message: `${fmtTaka(amount)} (${method.toUpperCase()}) পেমেন্ট TrxID "${trx}" দিয়ে সেভ করবেন?`,
         confirmText: "পরিশোধিত সেভ করুন",
-        onConfirm: async () => { await api("mark_payout", { winner_id: winnerId, status: "paid", transaction_ref: trx, method }); showToast("পেমেন্ট রেকর্ড হয়েছে।"); loadClaims(); loadDashboard(); }
+        onConfirm: async () => {
+          await api("mark_payout", { winner_id: winnerId, status: "paid", transaction_ref: trx, method });
+          await sb.from("payouts").update({ status: "paid" }).eq("winner_id", winnerId);
+          showToast("পেমেন্ট রেকর্ড হয়েছে এবং অ্যাপে Prize Paid টিক চিহ্ন সক্রিয় হয়েছে।");
+          loadClaims(); loadDashboard();
+        }
       });
     }
     function copyText(txt, btnEl) {
@@ -2196,6 +2602,77 @@
         showToast("নম্বর কপি হয়েছে: " + txt);
         if (btnEl) { const o = btnEl.textContent; btnEl.textContent = "কপি হয়েছে"; setTimeout(() => { btnEl.textContent = o; }, 1600); }
       });
+    }
+
+    /* ================= NOTIFICATIONS SENDER ================= */
+    document.getElementById("sendNotifyForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("sendNotifyBtn");
+      btn.disabled = true; btn.textContent = "পাঠানো হচ্ছে...";
+      try {
+        const targetType = document.getElementById("ntTargetType").value;
+        const title = document.getElementById("ntTitle").value.trim();
+        const body = document.getElementById("ntBody").value.trim();
+        let targetUserId = null;
+
+        if (targetType === "single") {
+          const email = document.getElementById("ntUserEmail").value.trim().toLowerCase();
+          if (!email) throw new Error("খেলোয়াড়ের ইমেইল লিখুন।");
+          const { data: u } = await sb.from("users").select("id").ilike("email", email).maybeSingle();
+          if (!u) throw new Error("এই ইমেইলে কোনো খেলোয়াড় পাওয়া যায়নি।");
+          targetUserId = u.id;
+        }
+
+        const { error } = await sb.from("notifications").insert({
+          user_id: targetUserId,
+          title,
+          body,
+          type: "admin_alert"
+        });
+        if (error) throw error;
+
+        document.getElementById("ntTitle").value = "";
+        document.getElementById("ntBody").value = "";
+        document.getElementById("ntUserEmail").value = "";
+        showToast("নোটিফিকেশন সফলভাবে পাঠানো হয়েছে!");
+        loadSentNotifications();
+      } catch (err) {
+        showToast(err.message, "err");
+      } finally {
+        btn.disabled = false; btn.textContent = "নোটিফিকেশন পাঠান";
+      }
+    });
+
+    async function loadSentNotifications() {
+      const box = document.getElementById("sentNotificationsList");
+      box.innerHTML = skeletonRows(3);
+      try {
+        const { data, error } = await sb.from("notifications")
+          .select("*, users(display_name, email)")
+          .order("created_at", { ascending: false })
+          .limit(30);
+        if (error) throw error;
+        if (!data || data.length === 0) {
+          box.innerHTML = `<div class="empty-state"><strong>কোনো নোটিফিকেশন নেই</strong></div>`;
+          return;
+        }
+        box.innerHTML = data.map(n => {
+          const u = Array.isArray(n.users) ? n.users[0] : n.users;
+          const audience = n.user_id ? `${u?.display_name || ""} (${u?.email || n.user_id})` : "সকল খেলোয়াড় (Broadcast)";
+          return `
+            <div class="list-row">
+              <div class="row-top">
+                <div class="row-title">${esc(n.title)}</div>
+                <span class="tag tag-blue">${esc(n.type)}</span>
+              </div>
+              <p style="font-size:14px; margin:4px 0 6px;">${esc(n.body)}</p>
+              <div class="row-sub">প্রাপক: ${esc(audience)} • ${fmtDate(n.created_at)}</div>
+            </div>
+          `;
+        }).join("");
+      } catch (e) {
+        box.innerHTML = `<div class="empty-state"><strong>ত্রুটি</strong>${esc(e.message)}</div>`;
+      }
     }
 
     /* ================= USERS, FRAUD, TICKETS, SETTINGS, LOGS ================= */
@@ -2285,7 +2762,7 @@
               </div>
               <p style="margin-top:8px; font-size:14px;">${esc(t.message)}</p>
               <div style="margin-top:12px;">
-                <textarea id="rep-${esc(t.id)}" placeholder="অ্যাডমিনের উত্তর লিখুন...">${esc(t.admin_reply || "")}</textarea>
+                <textarea id="rep-${esc(t.id)}" placeholder="অ্যাডমিনের উত্তর লিখুন (পাঠালে ইউজারের নোটিফিকেশনে চলে যাবে)...">${esc(t.admin_reply || "")}</textarea>
                 <div class="inline-action">
                   <button class="btn btn-primary btn-sm" onclick="replyTicket('${esc(t.id)}', 'answered')">উত্তর পাঠান</button>
                   <button class="btn btn-secondary btn-sm" onclick="replyTicket('${esc(t.id)}', 'closed')">উত্তর দিয়ে বন্ধ</button>
@@ -2299,7 +2776,11 @@
     async function replyTicket(ticketId, status) {
       const reply = document.getElementById("rep-" + ticketId).value.trim();
       if (reply.length < 2) return showToast("উত্তর লিখুন।", "err");
-      try { await api("reply_ticket", { ticket_id: ticketId, admin_reply: reply, status }); showToast("উত্তর সংরক্ষিত হয়েছে।"); loadTickets(); loadDashboard(); }
+      try {
+        await api("reply_ticket", { ticket_id: ticketId, admin_reply: reply, status });
+        showToast("উত্তর পাঠানো হয়েছে এবং ইউজারের নোটিফিকেশনে যুক্ত হয়েছে।");
+        loadTickets(); loadDashboard();
+      }
       catch (e) { showToast(e.message, "err"); }
     }
 
@@ -2345,10 +2826,10 @@
     }
 
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") { closeModal(); closeCampaignDrawer(); closeBannerDrawer(); }
+      if (e.key === "Escape") { closeModal(); closeCampaignDrawer(); closeBannerDrawer(); closeSponsorReport(); }
     });
 
     initAdmin();
   </script>
 </body>
-</html>
+                </html>

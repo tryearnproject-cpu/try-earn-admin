@@ -249,10 +249,11 @@
     .list-row { padding: 16px; border-bottom: 1px solid var(--line); transition: background 120ms ease; }
     .list-row:last-child { border-bottom: none; }
     .list-row:hover { background: var(--surface-subtle); }
-    .row-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 6px; }
+    .row-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; margin-bottom: 6px; }
     .row-title { font-size: 16px; font-weight: 700; color: var(--ink); }
     .row-meta { font-size: 13px; color: var(--ink-secondary); }
     .row-sub { font-size: 12px; color: var(--ink-muted); }
+    .wrap-url { word-break: break-all; overflow-wrap: anywhere; }
 
     .rank-pill {
       display: inline-flex; align-items: center; justify-content: center;
@@ -357,13 +358,13 @@
     /* ================= BANNER, ANALYTICS & THEME STUDIO ================= */
     .banner-preview-card {
       position: relative; width: 100%; height: 104px; border-radius: 14px; overflow: hidden;
-      display: flex; align-items: center; justify-content: space-between; padding: 14px 16px;
+      display: flex; align-items: flex-start; justify-content: space-between; padding: 12px 14px;
       color: #fff; background-size: cover; background-position: center;
       border: 1px solid rgba(0,0,0,0.08);
     }
     .banner-badge {
       display: inline-block; font-size: 10px; font-weight: 700; padding: 2px 8px;
-      border-radius: 999px; background: rgba(17,24,28,0.55); color: #fff;
+      border-radius: 999px; background: rgba(17,24,28,0.62); color: #fff;
       margin-bottom: 4px;
     }
     .ad-metrics-bar {
@@ -842,7 +843,7 @@
               <div class="panel-head">
                 <div>
                   <div class="panel-title">স্পনসর ব্যানার তালিকা ও ভিউ সামারি</div>
-                  <div class="row-sub">স্পনসরকে দেখানোর জন্য প্রতিটি ব্যানারের পাশে “প্রেজেন্টেশন রিপোর্ট” বাটনে চাপুন</div>
+                  <div class="row-sub">প্রতিটি ব্যানারের নিচে এডিট, চালু/বন্ধ, ডিলিট ও প্রেজেন্টেশন রিপোর্ট বাটন রয়েছে</div>
                 </div>
                 <button class="btn btn-primary btn-sm super-only" onclick="openBannerDrawer()">+ নতুন স্পনসর ব্যানার</button>
               </div>
@@ -853,7 +854,6 @@
           <!-- SUB 2: SEASONAL THEME & A-Z COLORS -->
           <div id="subThemePanel" class="hidden">
             <div class="studio-layout">
-              <!-- Live Interactive Preview -->
               <div class="preview-sticky">
                 <div class="panel">
                   <div class="panel-head">
@@ -908,10 +908,8 @@
                 </div>
               </div>
 
-              <!-- Controls Column -->
               <div>
                 <form id="themeForm">
-                  <!-- Seasonal Presets -->
                   <div class="panel">
                     <div class="panel-head"><div class="panel-title">১. এক ক্লিকে সিজনাল থিম (গ্রীষ্ম, বর্ষা, শীত)</div></div>
                     <div class="panel-body">
@@ -940,7 +938,6 @@
                     </div>
                   </div>
 
-                  <!-- App Name & Layout -->
                   <div class="panel">
                     <div class="panel-head"><div class="panel-title">২. অ্যাপের নাম, লেআউট ও বাটন সেটিংস</div></div>
                     <div class="panel-body">
@@ -1025,7 +1022,6 @@
                     </div>
                   </div>
 
-                  <!-- Game & Leaderboard Podium Colors -->
                   <div class="panel">
                     <div class="panel-head"><div class="panel-title">৩. গেম ও লিডারবোর্ড স্তম্ভের রঙ</div></div>
                     <div class="panel-body">
@@ -1178,7 +1174,6 @@
             <div id="usersList" class="panel"></div>
           </div>
 
-          <!-- NOTIFICATIONS SENDER -->
           <div id="subNotifyPanel" class="hidden">
             <div class="panel">
               <div class="panel-head">
@@ -1544,7 +1539,6 @@
         const reader = new FileReader();
         reader.onerror = () => reject(new Error("ফাইল পড়া যায়নি"));
         reader.onload = () => {
-          // Animated GIF: keep raw GIF bytes so animation is preserved!
           if (file.type === "image/gif") {
             const match = reader.result.match(/^data:(image\/gif);base64,(.+)$/);
             if (!match) return reject(new Error("সঠিক GIF ফাইল নয়"));
@@ -1888,10 +1882,17 @@
       const box = document.getElementById("bannersList");
       box.innerHTML = skeletonRows(2);
       try {
-        const { data: banners, error } = await sb.from("sponsor_banners").select("*").order("sort_order", { ascending: true });
-        if (error) throw error;
-        cachedBanners = banners || [];
-        const isSuper = currentAdmin?.role === "super";
+        let banners = [];
+        const direct = await sb.from("sponsor_banners").select("*").order("sort_order", { ascending: true });
+        if (!direct.error && direct.data) {
+          banners = direct.data;
+        } else {
+          const fallback = await api("list_banners");
+          banners = fallback.banners || [];
+        }
+        cachedBanners = banners;
+        const canManage = currentAdmin?.role === "super" || !currentAdmin?.role;
+
         if (cachedBanners.length === 0) {
           box.innerHTML = `<div class="empty-state"><strong>কোনো স্পনসর ব্যানার নেই</strong>“+ নতুন স্পনসর ব্যানার” বাটনে চেপে কোম্পানির ছবি ও লিংক যোগ করুন।</div>`;
           renderThemePreview();
@@ -1901,16 +1902,21 @@
           const views = Number(b.view_count || 0);
           const clicks = Number(b.click_count || 0);
           const ctr = views > 0 ? ((clicks / views) * 100).toFixed(2) : "0.00";
-          const bgStyle = b.image_url
+          const hasImg = Boolean(b.image_url);
+          const bgStyle = hasImg
             ? `background-image: url('${esc(b.image_url)}');`
             : `background: ${esc(b.bg_color || "#7C3AED")};`;
+          const displayTitle = (b.title && b.title.trim() !== ".") ? b.title.trim() : (b.sponsor_name || "Sponsor Banner");
+
           return `
             <div class="list-row">
               <div class="banner-preview-card" style="${bgStyle}">
-                <div style="${b.image_url ? 'background:rgba(17,24,28,0.48); padding:6px 10px; border-radius:8px;' : ''}">
+                <div>
                   <span class="banner-badge">${esc(b.badge_text || "Ad")}</span>
-                  <div style="font-size:16px; font-weight:700; line-height:1.2;">${esc(b.title)}</div>
-                  ${b.subtitle ? `<div style="font-size:12px; opacity:0.95;">${esc(b.subtitle)}</div>` : ""}
+                  ${hasImg ? "" : `
+                    <div style="font-size:16px; font-weight:700; line-height:1.2;">${esc(displayTitle)}</div>
+                    ${b.subtitle ? `<div style="font-size:12px; opacity:0.95;">${esc(b.subtitle)}</div>` : ""}
+                  `}
                 </div>
                 <span class="tag ${b.is_active ? "tag-green" : "tag-neutral"}">${b.is_active ? "চালু" : "বন্ধ"}</span>
               </div>
@@ -1930,15 +1936,18 @@
                 </div>
               </div>
 
-              <div class="row-top" style="margin-top:10px; margin-bottom:0;">
-                <div class="row-sub">স্পনসর: <strong>${esc(b.sponsor_name || b.title)}</strong> • <span class="mono">${esc(b.target_url)}</span></div>
-                <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                  <button class="btn btn-cobalt btn-sm" onclick="openSponsorReport('${esc(b.id)}')">প্রেজেন্টেশন রিপোর্ট</button>
-                  ${isSuper ? `
-                    <button class="btn btn-secondary btn-sm" onclick="openBannerDrawer('${esc(b.id)}')">এডিট</button>
-                    <button class="btn btn-danger-soft btn-sm" onclick="confirmDeleteBanner('${esc(b.id)}', '${esc(b.title)}')">মুছুন</button>
-                  ` : ""}
-                </div>
+              <div style="margin-top:10px;">
+                <div class="row-sub wrap-url">স্পনসর: <strong>${esc(b.sponsor_name || displayTitle)}</strong> • ক্রম: #${b.sort_order ?? 0}</div>
+                <div class="row-sub mono wrap-url" style="margin-top:2px;">লিংক: ${esc(b.target_url)}</div>
+              </div>
+
+              <div class="inline-action">
+                <button type="button" class="btn btn-cobalt btn-sm" onclick="openSponsorReport('${esc(b.id)}')">প্রেজেন্টেশন রিপোর্ট</button>
+                ${canManage ? `
+                  <button type="button" class="btn btn-secondary btn-sm" onclick="openBannerDrawer('${esc(b.id)}')">এডিট</button>
+                  <button type="button" class="btn ${b.is_active ? "btn-amber" : "btn-primary"} btn-sm" onclick="toggleBannerActive('${esc(b.id)}', ${!b.is_active})">${b.is_active ? "বন্ধ করুন" : "চালু করুন"}</button>
+                  <button type="button" class="btn btn-danger-soft btn-sm" onclick="confirmDeleteBanner('${esc(b.id)}', '${esc(displayTitle)}')">মুছুন</button>
+                ` : ""}
               </div>
             </div>
           `;
@@ -1946,6 +1955,34 @@
         renderThemePreview();
       } catch (e) {
         box.innerHTML = `<div class="empty-state"><strong>লোড করা যায়নি</strong>${esc(e.message)}</div>`;
+      }
+    }
+
+    async function toggleBannerActive(id, nextState) {
+      try {
+        const b = cachedBanners.find(x => x.id === id);
+        if (!b) return;
+        try {
+          await api("save_banner", {
+            id: b.id,
+            title: b.title || "Sponsor Ad",
+            subtitle: b.subtitle || "",
+            badge_text: b.badge_text || "Ad",
+            bg_color: b.bg_color || "#7C3AED",
+            image_url: b.image_url || null,
+            target_url: b.target_url,
+            sort_order: Number(b.sort_order || 0),
+            is_active: nextState,
+          });
+        } catch (_) {
+          const { error } = await sb.from("sponsor_banners").update({ is_active: nextState }).eq("id", id);
+          if (error) throw error;
+        }
+        showToast(nextState ? "ব্যানারটি চালু করা হয়েছে।" : "ব্যানারটি বন্ধ (Pause) করা হয়েছে।");
+        loadBanners();
+        loadDashboard();
+      } catch (err) {
+        showToast(err.message, "err");
       }
     }
 
@@ -1958,13 +1995,14 @@
       const bgStyle = b.image_url
         ? `background-image: url('${esc(b.image_url)}');`
         : `background: ${esc(b.bg_color || "#7C3AED")};`;
+      const displayTitle = (b.title && b.title.trim() !== ".") ? b.title.trim() : (b.sponsor_name || "Sponsor Campaign");
 
       document.getElementById("sponsorReportContent").innerHTML = `
         <div class="report-box">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
             <div>
               <div style="font-size:11px; text-transform:uppercase; letter-spacing:1px; color:#94a3b8;">TRY EARN • SPONSOR CAMPAIGN REPORT</div>
-              <div style="font-size:20px; font-weight:700; margin-top:2px;">${esc(b.sponsor_name || b.title)}</div>
+              <div style="font-size:20px; font-weight:700; margin-top:2px;">${esc(b.sponsor_name || displayTitle)}</div>
             </div>
             <span class="tag tag-green">${b.is_active ? "LIVE CAMPAIGN" : "COMPLETED"}</span>
           </div>
@@ -2001,7 +2039,7 @@
       const existing = bannerId ? cachedBanners.find(x => x.id === bannerId) : null;
       document.getElementById("bDrawerTitle").textContent = existing ? "ব্যানার এডিট করুন" : "নতুন স্পনসর ব্যানার";
       document.getElementById("bId").value = existing ? existing.id : "";
-      document.getElementById("bSponsorName").value = existing?.sponsor_name || existing?.title || "";
+      document.getElementById("bSponsorName").value = existing?.sponsor_name || (existing?.title && existing.title !== "." ? existing.title : "");
       document.getElementById("bTitle").value = existing ? existing.title : "";
       document.getElementById("bSubtitle").value = existing?.subtitle || "";
       document.getElementById("bBadge").value = existing?.badge_text || "Ad";
@@ -2098,7 +2136,12 @@
         confirmText: "ডিলিট করুন",
         danger: true,
         onConfirm: async () => {
-          await api("delete_banner", { id });
+          try {
+            await api("delete_banner", { id });
+          } catch (_) {
+            const { error } = await sb.from("sponsor_banners").delete().eq("id", id);
+            if (error) throw error;
+          }
           showToast("ব্যানার মুছে ফেলা হয়েছে।");
           loadBanners(); loadDashboard();
         }
@@ -2731,7 +2774,7 @@
                 <div><div class="row-title">${esc(f.type)}</div><div class="row-meta">${esc(u.display_name || f.user_id)} (${esc(u.email || "")})</div></div>
                 ${statusTag(f.severity)}
               </div>
-              <div class="row-sub mono" style="margin-top:6px; word-break:break-all;">${esc(JSON.stringify(f.details || {}))}</div>
+              <div class="row-sub mono wrap-url" style="margin-top:6px;">${esc(JSON.stringify(f.details || {}))}</div>
               <div class="inline-action">
                 <button class="btn btn-secondary btn-sm" onclick="resolveFlag('${esc(f.id)}')">সমাধান</button>
                 <button class="btn btn-danger-soft btn-sm" onclick="confirmBanUser('${esc(f.user_id)}', '${esc(u.display_name || "খেলোয়াড়")}')">ব্যান</button>
@@ -2818,7 +2861,7 @@
             <div class="list-row">
               <div class="row-top"><strong class="mono" style="font-size:14px;">${esc(l.action)}</strong><span class="row-sub">${fmtDate(l.created_at)}</span></div>
               <div class="row-meta">${esc(ad.email || "—")} • ${esc(l.entity)} (${esc(l.entity_id || "—")})</div>
-              <div class="row-sub mono" style="margin-top:4px; word-break:break-all;">${esc(JSON.stringify(l.details || {}))}</div>
+              <div class="row-sub mono wrap-url" style="margin-top:4px;">${esc(JSON.stringify(l.details || {}))}</div>
             </div>
           `;
         }).join("");
@@ -2832,4 +2875,4 @@
     initAdmin();
   </script>
 </body>
-                </html>
+                                                                  </html>

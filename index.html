@@ -793,7 +793,6 @@
 
           <!-- SUB 1: SPONSOR BANNERS + ADMOB CONTROL -->
           <div id="subBannersPanel">
-            <!-- AdMob & Banner Mode Settings -->
             <div class="panel super-only">
               <div class="panel-head">
                 <div>
@@ -838,7 +837,6 @@
               </div>
             </div>
 
-            <!-- Sponsor Banners List + Analytics -->
             <div class="panel">
               <div class="panel-head">
                 <div>
@@ -925,9 +923,9 @@
                           <div class="row-sub">মেঘলা নীল ও সবুজ প্রকৃতি</div>
                         </button>
                         <button type="button" class="preset-card" data-preset="winter_frost" onclick="applyPreset('winter_frost')">
-                          <div class="preset-dots"><span style="background:#1D4ED8"></span><span style="background:#38BDF8"></span><span style="background:#E0F2FE"></span></div>
+                          <div class="preset-dots"><span style="background:#132645"></span><span style="background:#38BDF8"></span><span style="background:#E0F2FE"></span></div>
                           <strong style="font-size:13px;">❄️ শীত (Winter)</strong>
-                          <div class="row-sub">বরফ-নীল ও তুষার থিম</div>
+                          <div class="row-sub">ক্লাসিক নীল ও বরফ থিম</div>
                         </button>
                         <button type="button" class="preset-card" data-preset="esports_night" onclick="applyPreset('esports_night')">
                           <div class="preset-dots"><span style="background:#0F172A"></span><span style="background:#F59E0B"></span><span style="background:#14B8A6"></span></div>
@@ -2257,30 +2255,30 @@
         const { data: theme, error } = await sb.from("app_theme").select("*").limit(1).single();
         if (error) throw error;
         currentTheme = theme;
-        selectedPreset = theme.dashboard_preset || "winter_frost";
+        selectedPreset = theme.dashboard_preset || theme.season_theme || "winter_frost";
         document.getElementById("themeVersionBadge").textContent = `থিম v${theme.theme_version || 1}`;
         document.querySelectorAll(".preset-card").forEach(c => c.classList.toggle("active", c.dataset.preset === selectedPreset));
 
-        document.getElementById("thAppName").value = theme.app_name || "Try Earn";
-        document.getElementById("thSubtitle").value = theme.welcome_subtitle || "1 ad = 1 play point";
-        document.getElementById("thBrightness").value = theme.brightness || "light";
+        document.getElementById("thAppName").value = theme.app_name || theme.app_title || "Try Earn";
+        document.getElementById("thSubtitle").value = theme.welcome_subtitle || theme.play_subtitle || "1 ad = 1 play point";
+        document.getElementById("thBrightness").value = theme.brightness || theme.theme_mode || "light";
         document.getElementById("thBannerPos").value = theme.banner_position || "above_play";
-        document.getElementById("thAutoScroll").value = theme.banner_auto_scroll_sec ?? 4;
+        document.getElementById("thAutoScroll").value = theme.banner_auto_scroll_sec ?? theme.banner_auto_slide_sec ?? 4;
         document.getElementById("thCardRadius").value = theme.card_radius ?? 20;
         document.getElementById("thRadiusVal").textContent = theme.card_radius ?? 20;
 
         setColorField("thPrimary", theme.primary_color, "#132645");
         setColorField("thBtnText", theme.button_text_color, "#FFFFFF");
         setColorField("thAccent", theme.accent_color, "#C64319");
-        setColorField("thPlayBorder", theme.play_card_border_color, "#6D5CE7");
-        setColorField("thSurface", theme.surface_color, "#F2F5FA");
+        setColorField("thPlayBorder", theme.play_card_border_color || theme.card_border_color, "#6D5CE7");
+        setColorField("thSurface", theme.surface_color || theme.dashboard_bg_color, "#F2F5FA");
         setColorField("thCardBg", theme.card_bg_color, "#FFFFFF");
-        setColorField("thSkyTop", theme.game_sky_top, "#75CCF8");
-        setColorField("thSkyBot", theme.game_sky_bottom, "#FCE4C4");
-        setColorField("thBirdColor", theme.bird_color, "#F7B731");
-        setColorField("thPipeColor", theme.pipe_color, "#4AC948");
-        setColorField("thPipeCap", theme.pipe_cap_color, "#2A9D38");
-        setColorField("thGroundColor", theme.ground_color, "#132645");
+        setColorField("thSkyTop", theme.game_sky_top, "#39B7FF");
+        setColorField("thSkyBot", theme.game_sky_bottom, "#C8F3FF");
+        setColorField("thBirdColor", theme.bird_color || theme.game_bird_color, "#F7B731");
+        setColorField("thPipeColor", theme.pipe_color || theme.game_pipe_color, "#4AC948");
+        setColorField("thPipeCap", theme.pipe_cap_color || theme.game_pipe_cap_color, "#2A9D38");
+        setColorField("thGroundColor", theme.ground_color || theme.game_ground_color, "#132645");
         setColorField("thPod1", theme.podium_1_color, "#FFB703");
         setColorField("thPod2", theme.podium_2_color, "#3B82F6");
         setColorField("thPod3", theme.podium_3_color, "#D97706");
@@ -2289,6 +2287,14 @@
           themeAssetUrls[s.key] = theme[s.key] || null;
           updateAssetThumb(s.key);
         });
+        if (!themeAssetUrls.game_bg_url && theme.game_bg_image_url) {
+          themeAssetUrls.game_bg_url = theme.game_bg_image_url;
+          updateAssetThumb("game_bg_url");
+        }
+        if (!themeAssetUrls.dashboard_hero_bg_url && theme.dashboard_bg_image_url) {
+          themeAssetUrls.dashboard_hero_bg_url = theme.dashboard_bg_image_url;
+          updateAssetThumb("dashboard_hero_bg_url");
+        }
         renderThemePreview();
       } catch (e) { showToast(e.message, "err"); }
     }
@@ -2306,8 +2312,8 @@
       const playBorder = document.getElementById("thPlayBorder").value || "#6D5CE7";
       const surface = document.getElementById("thSurface").value || "#F2F5FA";
       const cardBg = document.getElementById("thCardBg").value || (dark ? "#1E293B" : "#FFFFFF");
-      const skyTop = document.getElementById("thSkyTop").value || "#75CCF8";
-      const skyBot = document.getElementById("thSkyBot").value || "#FCE4C4";
+      const skyTop = document.getElementById("thSkyTop").value || "#39B7FF";
+      const skyBot = document.getElementById("thSkyBot").value || "#C8F3FF";
       const birdColor = document.getElementById("thBirdColor").value || "#F7B731";
       const pipeColor = document.getElementById("thPipeColor").value || "#4AC948";
       const pipeCap = document.getElementById("thPipeCap").value || "#2A9D38";
@@ -2389,35 +2395,83 @@
     }
 
     async function persistThemeAndAssets() {
+      if (!currentTheme || !currentTheme.id) {
+        const { data: existing } = await sb.from("app_theme").select("*").limit(1).maybeSingle();
+        if (existing) {
+          currentTheme = existing;
+        } else {
+          const { data: created, error: insErr } = await sb.from("app_theme").insert({ id: 1 }).select().single();
+          if (insErr) throw insErr;
+          currentTheme = created;
+        }
+      }
+
       const nextVersion = Number(currentTheme?.theme_version || 1) + 1;
-      const updatePayload = {
+      const appNameVal = document.getElementById("thAppName").value.trim();
+      const subVal = document.getElementById("thSubtitle").value.trim();
+      const modeVal = document.getElementById("thBrightness").value;
+      const scrollVal = Number(document.getElementById("thAutoScroll").value || 0);
+      const primaryVal = document.getElementById("thPrimary").value.trim();
+      const btnTextVal = document.getElementById("thBtnText").value.trim();
+      const accentVal = document.getElementById("thAccent").value.trim();
+      const borderVal = document.getElementById("thPlayBorder").value.trim();
+      const surfaceVal = document.getElementById("thSurface").value.trim();
+      const cardBgVal = document.getElementById("thCardBg").value.trim();
+      const skyTopVal = document.getElementById("thSkyTop").value.trim();
+      const skyBotVal = document.getElementById("thSkyBot").value.trim();
+      const birdColVal = document.getElementById("thBirdColor").value.trim();
+      const pipeColVal = document.getElementById("thPipeColor").value.trim();
+      const pipeCapVal = document.getElementById("thPipeCap").value.trim();
+      const groundColVal = document.getElementById("thGroundColor").value.trim();
+
+      const candidatePayload = {
         theme_version: nextVersion,
         season_theme: selectedPreset,
         dashboard_preset: selectedPreset,
-        app_name: document.getElementById("thAppName").value.trim(),
-        welcome_subtitle: document.getElementById("thSubtitle").value.trim(),
-        brightness: document.getElementById("thBrightness").value,
+        app_title: appNameVal,
+        app_name: appNameVal,
+        play_subtitle: subVal,
+        welcome_subtitle: subVal,
+        theme_mode: modeVal,
+        brightness: modeVal,
         banner_position: document.getElementById("thBannerPos").value,
-        banner_auto_scroll_sec: Number(document.getElementById("thAutoScroll").value || 0),
+        banner_auto_slide_sec: scrollVal,
+        banner_auto_scroll_sec: scrollVal,
         card_radius: Number(document.getElementById("thCardRadius").value || 20),
-        primary_color: document.getElementById("thPrimary").value.trim(),
-        button_text_color: document.getElementById("thBtnText").value.trim(),
-        accent_color: document.getElementById("thAccent").value.trim(),
-        play_card_border_color: document.getElementById("thPlayBorder").value.trim(),
-        surface_color: document.getElementById("thSurface").value.trim(),
-        card_bg_color: document.getElementById("thCardBg").value.trim(),
-        game_sky_top: document.getElementById("thSkyTop").value.trim(),
-        game_sky_bottom: document.getElementById("thSkyBot").value.trim(),
-        bird_color: document.getElementById("thBirdColor").value.trim(),
-        pipe_color: document.getElementById("thPipeColor").value.trim(),
-        pipe_cap_color: document.getElementById("thPipeCap").value.trim(),
-        ground_color: document.getElementById("thGroundColor").value.trim(),
+        primary_color: primaryVal,
+        button_text_color: btnTextVal,
+        accent_color: accentVal,
+        card_border_color: borderVal,
+        play_card_border_color: borderVal,
+        dashboard_bg_color: surfaceVal,
+        surface_color: surfaceVal,
+        card_bg_color: cardBgVal,
+        game_sky_top: skyTopVal,
+        game_sky_bottom: skyBotVal,
+        game_bird_color: birdColVal,
+        bird_color: birdColVal,
+        game_pipe_color: pipeColVal,
+        pipe_color: pipeColVal,
+        game_pipe_cap_color: pipeCapVal,
+        pipe_cap_color: pipeCapVal,
+        game_ground_color: groundColVal,
+        ground_color: groundColVal,
         podium_1_color: document.getElementById("thPod1").value.trim(),
         podium_2_color: document.getElementById("thPod2").value.trim(),
         podium_3_color: document.getElementById("thPod3").value.trim(),
+        game_bg_image_url: themeAssetUrls.game_bg_url || null,
+        dashboard_bg_image_url: themeAssetUrls.dashboard_hero_bg_url || null,
       };
       ALL_ASSET_SLOTS.forEach(s => {
-        updatePayload[s.key] = themeAssetUrls[s.key] || null;
+        candidatePayload[s.key] = themeAssetUrls[s.key] || null;
+      });
+
+      const validCols = new Set(Object.keys(currentTheme || {}));
+      const updatePayload = {};
+      Object.keys(candidatePayload).forEach(k => {
+        if (validCols.size === 0 || validCols.has(k)) {
+          updatePayload[k] = candidatePayload[k];
+        }
       });
 
       const { data, error } = await sb.from("app_theme")
@@ -2875,4 +2929,4 @@
     initAdmin();
   </script>
 </body>
-                                                                  </html>
+                                                                       </html>
